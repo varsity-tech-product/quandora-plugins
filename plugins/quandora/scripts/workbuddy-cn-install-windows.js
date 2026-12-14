@@ -42,6 +42,16 @@ const AGENT_ROUTING_ENV_KEYS = [
   "SERVER__HOST",
   "SERVER__PORT",
 ];
+// WorkBuddy's Agent harness sets these defaults for its embedded runtime, and the
+// Agent's shell inherits them. With them the plugin manager loads no marketplace
+// ("install lane disabled"), takes only in-process locks on WorkBuddy's plugin
+// registry, or waits for an embedding host that a separate process never gets, so
+// it must run without them, as WorkBuddy's standalone CLI does.
+const AGENT_RUNTIME_ENV_KEYS = [
+  "CODEBUDDY_DISABLE_PLUGIN_INSTALLS",
+  "CODEBUDDY_IN_PROCESS_LOCKS",
+  "CODEBUDDY_LIBRARY_RUNTIME",
+];
 const EXPECTED_SKILLS = [
   "account-connection",
   "factor-mining",
@@ -125,7 +135,7 @@ function setEnv(env, name, value) {
 
 function createCliEnv(configRoot, bundledGitDirectory) {
   const env = { ...process.env };
-  for (const key of AGENT_ROUTING_ENV_KEYS) deleteEnv(env, key);
+  for (const key of [...AGENT_ROUTING_ENV_KEYS, ...AGENT_RUNTIME_ENV_KEYS]) deleteEnv(env, key);
   setEnv(env, "ELECTRON_RUN_AS_NODE", "1");
   // WorkBuddy for Windows ships only the lite CLI bundle; WorkBuddy selects it
   // the same way when it starts its own CLI processes.

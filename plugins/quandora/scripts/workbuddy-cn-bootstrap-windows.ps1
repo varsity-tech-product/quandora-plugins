@@ -11,7 +11,7 @@ $ProgressPreference = 'SilentlyContinue'
 $SignerOrganization = 'Tencent Technology (Shenzhen) Company Limited'
 $SignerRegistrationNumber = '9144030071526726XG'
 $ScriptBaseDefault = 'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/plugins/quandora/scripts'
-$InstallerSha256 = 'd1c9a4875919e34d9f417a18cda1d174fb94ac6092c48076257bf73580a0d545'
+$InstallerSha256 = '8a62c65b149a29820283450e95bfe4f23b91b33329af66057ff42ac78826288f'
 $MaxScriptBytes = 1048576
 $InstallerTimeoutMs = 10 * 60 * 1000
 
