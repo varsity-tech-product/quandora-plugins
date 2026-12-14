@@ -201,7 +201,17 @@ Start a new session, authorize the plugin-provided MCP server, and verify the co
 
 #### Antigravity
 
-Antigravity loads `plugins/quandora/` as a local plugin through its plugin-root
+Paste this request into a new Antigravity conversation:
+
+```text
+Read https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/agent-install-guide/antigravity.md completely, then install and authenticate Quandora for me. Ask me to approve any required installation permissions; I will complete browser sign-in and consent myself.
+```
+
+The [Antigravity guide](agent-install-guide/antigravity.md) copies the plugin directory into the
+Antigravity plugin folder, replaces an older Quandora copy, leaves sign-in to Antigravity, and
+requires an authenticated read before reporting completion.
+
+To install by hand: Antigravity loads `plugins/quandora/` as a local plugin through its plugin-root
 `plugin.json` and `mcp_config.json`. Copy that directory into the Antigravity plugin root:
 
 ```sh
