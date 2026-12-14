@@ -41,6 +41,16 @@ const AGENT_ROUTING_ENV_KEYS = [
   "SERVER__HOST",
   "SERVER__PORT",
 ];
+// WorkBuddy's Agent harness sets these defaults for its embedded runtime, and the
+// Agent's shell inherits them. With them the plugin manager loads no marketplace
+// ("install lane disabled"), takes only in-process locks on WorkBuddy's plugin
+// registry, or waits for an embedding host that a separate process never gets, so
+// it must run without them, as WorkBuddy's standalone CLI does.
+const AGENT_RUNTIME_ENV_KEYS = [
+  "CODEBUDDY_DISABLE_PLUGIN_INSTALLS",
+  "CODEBUDDY_IN_PROCESS_LOCKS",
+  "CODEBUDDY_LIBRARY_RUNTIME",
+];
 const EXPECTED_SKILLS = [
   "account-connection",
   "factor-mining",
@@ -103,7 +113,10 @@ function emit(payload) {
 
 function createCliEnv(configRoot) {
   const env = { ...process.env };
-  for (const key of AGENT_ROUTING_ENV_KEYS) delete env[key];
+  for (const key of [...AGENT_ROUTING_ENV_KEYS, ...AGENT_RUNTIME_ENV_KEYS]) delete env[key];
+  // WorkBuddy for Mac 5.13 ships only the lite CLI bundle; WorkBuddy selects it the
+  // same way when it starts its own CLI processes.
+  env.CODEBUDDY_FORCE_LITE_WB_BUNDLE = "1";
   env.CODEBUDDY_CONFIG_DIR = configRoot;
   env.NO_COLOR = "1";
   return env;
