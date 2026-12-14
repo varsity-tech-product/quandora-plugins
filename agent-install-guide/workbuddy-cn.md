@@ -91,7 +91,7 @@ $null = New-Item -ItemType Directory -Path $quandoraDir
 try {
   $quandoraBootstrap = Join-Path $quandoraDir 'workbuddy-cn-bootstrap-windows.ps1'
   Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -OutFile $quandoraBootstrap -Uri 'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1'
-  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $quandoraBootstrap).Hash -ne 'f30b9af3264c295294fd1510590cb65528e882448378e031409595f01f9d5af1') { throw 'Quandora bootstrap integrity check failed.' }
+  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $quandoraBootstrap).Hash -ne '1f0bccd35cf89c5e14dc6145624349e52d126b27696e7620cef1a5b47de9ea7c') { throw 'Quandora bootstrap integrity check failed.' }
   & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $quandoraBootstrap
 }
 finally {

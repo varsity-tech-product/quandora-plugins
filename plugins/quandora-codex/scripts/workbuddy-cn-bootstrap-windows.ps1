@@ -257,7 +257,12 @@ $scriptBase = $scriptBase.TrimEnd('/')
 
 Save-ReviewedScript "$scriptBase/workbuddy-cn-install-windows.js" $installer $InstallerSha256
 
-# Run the installer with the verified WorkBuddy runtime acting as Node.js.
+# Run the installer with the verified WorkBuddy runtime acting as Node.js. The
+# variable is set on this bootstrap process, which the installer inherits. Never read
+# ProcessStartInfo.EnvironmentVariables: WorkBuddy's PowerShell tool can pass both
+# Path and PATH, and .NET Framework's case-insensitive copy of the environment then
+# comes back null.
+$env:ELECTRON_RUN_AS_NODE = '1'
 $startInfo = New-Object System.Diagnostics.ProcessStartInfo
 $startInfo.FileName = $runtime
 $startInfo.Arguments = (@($installer, $appRoot, $configRoot) | ForEach-Object { ConvertTo-ProcessArgument $_ }) -join ' '
@@ -267,10 +272,14 @@ $startInfo.RedirectStandardOutput = $true
 $startInfo.RedirectStandardError = $true
 $startInfo.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $startInfo.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
-$startInfo.EnvironmentVariables['ELECTRON_RUN_AS_NODE'] = '1'
 $exitCode = 69
 try {
-    $process = [System.Diagnostics.Process]::Start($startInfo)
+    try {
+        $process = [System.Diagnostics.Process]::Start($startInfo)
+    }
+    catch {
+        Stop-Bootstrap 'installer_start_failed' 'The WorkBuddy runtime could not start the Quandora installer.' 'Close this task, restart WorkBuddy, and paste the same installation prompt once in a new local Agent task.'
+    }
     $stdout = $process.StandardOutput.ReadToEndAsync()
     $stderr = $process.StandardError.ReadToEndAsync()
     if (-not $process.WaitForExit($InstallerTimeoutMs)) {
