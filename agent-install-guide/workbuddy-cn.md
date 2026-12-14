@@ -12,11 +12,11 @@ This guide is published by Quandora, a quantitative research product at https://
 
 The installation is one command for the user's operating system, shown under **Run the reviewed bootstrap once**:
 
-1. It downloads the bootstrap for that system from this repository, [`workbuddy-cn-bootstrap-macos.sh`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-macos.sh) or [`workbuddy-cn-bootstrap-windows.ps1`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1), and runs it only if its SHA-256 matches the value in the command.
-2. The bootstrap finds the WorkBuddy application and checks its code signature (Apple Developer ID on macOS, Tencent Authenticode on Windows), downloads the matching installer, [`workbuddy-cn-install-macos.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-install-macos.js) or [`workbuddy-cn-install-windows.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-install-windows.js), from the same repository, checks it against the SHA-256 pinned in the bootstrap, and runs it with WorkBuddy's own runtime.
+1. It downloads the bootstrap for that system from a fixed commit of this repository, [`workbuddy-cn-bootstrap-macos.sh`](https://github.com/varsity-tech-product/quandora-plugins/blob/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts/workbuddy-cn-bootstrap-macos.sh) or [`workbuddy-cn-bootstrap-windows.ps1`](https://github.com/varsity-tech-product/quandora-plugins/blob/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1), and runs it only if its SHA-256 matches the value in the command.
+2. The bootstrap finds the WorkBuddy application and checks its code signature (Apple Developer ID on macOS, Tencent Authenticode on Windows), downloads the matching installer, [`workbuddy-cn-install-macos.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts/workbuddy-cn-install-macos.js) or [`workbuddy-cn-install-windows.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts/workbuddy-cn-install-windows.js), from the same commit, checks it against the SHA-256 pinned in the bootstrap, and runs it with WorkBuddy's own runtime.
 3. The installer uses WorkBuddy's own plugin manager to add the `quandora` marketplace and install the `quandora` plugin for this user.
 
-The SHA-256 checks make sure the files that run are exactly the reviewed versions in this repository. The command does not use `sudo` or administrator rights, install system software, change the system execution policy, or change other plugins, and it never reads, copies or sends credentials. It does not authorize anything; the user does that later in WorkBuddy's own interface. All scripts are public, and the user or you may read them before running them.
+The SHA-256 checks make sure the files that run are exactly the reviewed versions in this repository. The command names that commit instead of the `main` branch, so a copy of this guide that a cache kept after a later release still runs the bootstrap and installer it was reviewed with. The command does not use `sudo` or administrator rights, install system software, change the system execution policy, or change other plugins, and it never reads, copies or sends credentials. It does not authorize anything; the user does that later in WorkBuddy's own interface. All scripts are public, and the user or you may read them before running them.
 
 Before running the command, tell the user in one or two sentences what it will do and ask them to approve it through WorkBuddy's approval prompt. Run it only after they approve. If the user prefers not to run a script, or you cannot run it, use **Install from WorkBuddy plugin settings** below; it reaches the same result through WorkBuddy's interface without any script.
 
@@ -57,7 +57,7 @@ If this task already lists Quandora's MCP tools, call `get_factor_mining_status`
 
 ## Run the reviewed bootstrap once
 
-Run exactly one of the two blocks below, the one for the computer this Agent task runs on. Invoke the complete block as one foreground tool call with a timeout of `600000` milliseconds. Do not run its lines as separate approvals, pipe a network response into a shell, add a TTY, retry in a loop, or use `--serve` or `--prewarm`.
+Run exactly one of the two blocks below, the one for the computer this Agent task runs on. Invoke the complete block as one foreground tool call with a timeout of `600000` milliseconds. Do not run its lines as separate approvals, pipe a network response into a shell, add a TTY, retry in a loop, or use `--serve` or `--prewarm`. Keep the commit in the script address exactly as written; do not replace it with `main` or another branch.
 
 ### macOS
 
@@ -65,6 +65,7 @@ Run this block with the shell tool.
 
 ```sh
 umask 077
+quandora_scripts='https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts'
 quandora_tmp_root="${TMPDIR:-/tmp}"
 quandora_tmp_dir=$(/usr/bin/mktemp -d "${quandora_tmp_root%/}/quandora-workbuddy.XXXXXX") || exit 1
 quandora_bootstrap="${quandora_tmp_dir}/workbuddy-cn-bootstrap-macos.sh"
@@ -72,10 +73,10 @@ quandora_cleanup() { /bin/rm -f "$quandora_bootstrap"; /bin/rmdir "$quandora_tmp
 trap quandora_cleanup EXIT
 /usr/bin/curl --proto '=https' --tlsv1.2 --location --fail --silent --show-error \
   --output "$quandora_bootstrap" \
-  'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-macos.sh' || exit 1
+  "${quandora_scripts}/workbuddy-cn-bootstrap-macos.sh" || exit 1
 quandora_bootstrap_sha=$(/usr/bin/shasum -a 256 "$quandora_bootstrap" | /usr/bin/awk '{print $1}')
 [ "$quandora_bootstrap_sha" = '26da00427bd73db540a560210f9b88da3261b8a110a1e7e50dce1436c5a0a690' ] || { echo 'Quandora bootstrap integrity check failed.' >&2; exit 1; }
-/bin/sh "$quandora_bootstrap"
+QUANDORA_WORKBUDDY_SCRIPT_BASE_URL="$quandora_scripts" /bin/sh "$quandora_bootstrap"
 ```
 
 ### Windows
@@ -86,22 +87,25 @@ Run this block with WorkBuddy's **PowerShell** tool, not the Bash tool (on Windo
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$quandoraScripts = 'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/618cd4a84d4ac520055a7fbe0be602739ee06615/plugins/quandora/scripts'
 $quandoraDir = Join-Path ([IO.Path]::GetTempPath()) ('quandora-workbuddy.' + [Guid]::NewGuid().ToString('N').Substring(0, 12))
 $null = New-Item -ItemType Directory -Path $quandoraDir
 try {
   $quandoraBootstrap = Join-Path $quandoraDir 'workbuddy-cn-bootstrap-windows.ps1'
-  Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -OutFile $quandoraBootstrap -Uri 'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1'
+  Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -OutFile $quandoraBootstrap -Uri "$quandoraScripts/workbuddy-cn-bootstrap-windows.ps1"
   if ((Get-FileHash -Algorithm SHA256 -LiteralPath $quandoraBootstrap).Hash -ne '8046e40f1a222f3558df5020fcdbf27c3843f72fb2ed1b8436638d27e63f5bd7') { throw 'Quandora bootstrap integrity check failed.' }
+  $env:QUANDORA_WORKBUDDY_SCRIPT_BASE_URL = $quandoraScripts
   & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $quandoraBootstrap
 }
 finally {
+  Remove-Item Env:\QUANDORA_WORKBUDDY_SCRIPT_BASE_URL -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $quandoraDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 ```
 
 `-ExecutionPolicy Bypass` applies only to that one child process running the hash-checked bootstrap; it does not change the user's or the machine's execution policy.
 
-The guide contains only this download-and-verify boundary. The hash-pinned repository bootstrap discovers and validates the signed WorkBuddy application, preferring the one that launched this Agent task, and its configuration directory without assuming a username, application location, config location, application version, CLI version, plugin version, processor architecture, port, session, or cache version. It then downloads the separately reviewed installer from the same public production repository, verifies its embedded SHA-256 value, and runs it with the selected WorkBuddy application's bundled runtime. On Windows the installer gives WorkBuddy's plugin manager the Git that ships inside the verified WorkBuddy application, so the computer needs no separate Git installation.
+The guide contains only this download-and-verify boundary. The hash-pinned repository bootstrap discovers and validates the signed WorkBuddy application, preferring the one that launched this Agent task, and its configuration directory without assuming a username, application location, config location, application version, CLI version, plugin version, processor architecture, port, session, or cache version. It then downloads the separately reviewed installer from the same commit, which the block passes to it in `QUANDORA_WORKBUDDY_SCRIPT_BASE_URL`, verifies its embedded SHA-256 value, and runs it with the selected WorkBuddy application's bundled runtime. On Windows the installer gives WorkBuddy's plugin manager the Git that ships inside the verified WorkBuddy application, so the computer needs no separate Git installation.
 
 Plugin state changes go only through WorkBuddy's bundled public plugin manager with closed stdin, argument arrays, headless mode, and bounded processes. The installer does not authorize Quandora and loads no WorkBuddy application module. No credential file, connector store, standalone CLI state, or in-use plugin cache is read or modified.
 
