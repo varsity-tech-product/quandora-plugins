@@ -18,13 +18,13 @@ Run on disposable user profiles with permission to install and authenticate.
 Record host/OS version, CLI version, guide commit, stage outcomes, and redacted
 failure category. Never record tokens, authorization URLs, or callback codes.
 
-| Scenario | ChatGPT/Codex macOS + Windows | Claude Desktop/CLI macOS + Windows | WorkBuddy / WorkBuddy AI macOS | Expected outcome |
+| Scenario | ChatGPT/Codex macOS + Windows | Claude Desktop/CLI macOS + Windows | WorkBuddy / WorkBuddy AI macOS + Windows | Expected outcome |
 | --- | --- | --- | --- | --- |
 | Start in web/mobile | Required | Required | Required | Official host download, correct local entry, continuation prompt; no pretend local checks |
 | Clean install | Required | Required | Required | Minimum dependencies, official source, single OAuth, discovery and protected probe |
 | Existing current plugin | Required | Required | Required | Reuse existing progress; no needless reinstall |
 | Older plugin | Required | Required | Required | Supported update; installed/marketplace versions agree |
-| Missing Git / macOS CLT | Required | Required | Not applicable | Agent diagnoses; approved minimal install; no full Xcode or global reset |
+| Missing Git / macOS CLT | Required | Required | Windows: required (bundled Git only) | Agent diagnoses; approved minimal install; no full Xcode or global reset. WorkBuddy for Windows installs with no Git on PATH |
 | Public Git HTTPS rewrite/auth failure | Required | Required | Not applicable | No GitHub login/token request; targeted diagnosis, bounded recovery |
 | OAuth timeout / cancellation | Required | Required | Required | No concurrent flows; bounded retry only for transient error; cancellation respected |
 | Tool discovery needs fresh session | Required | Required | Required | Preserve install/auth; verification pending until protected probe succeeds |

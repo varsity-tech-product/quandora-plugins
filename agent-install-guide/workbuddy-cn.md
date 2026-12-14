@@ -4,34 +4,34 @@ Also read the [shared installation and recovery policy](https://raw.githubuserco
 
 Read this document completely, then install and authenticate Quandora for the user. Perform the installation yourself instead of displaying instructions. WorkBuddy itself owns Quandora's authorization: the user starts it with WorkBuddy's **Connect** button for the `quandora` MCP server and approves it on the browser page WorkBuddy opens. WorkBuddy does not open that page on its own.
 
-This procedure supports a local Agent task in the macOS WorkBuddy application, either the China edition (`WorkBuddy`) or the international edition (`WorkBuddy AI`). It uses the Mac's system shell and WorkBuddy's own bundled runtime; it does not require or install Node.js, Python, Git, Homebrew, a standalone CodeBuddy CLI, or a local MCP server. Do not adapt it to CodeBuddy IDE, Windows, web, cloud, mobile, or a remote Agent.
+This procedure supports a local Agent task in the WorkBuddy desktop application on macOS or Windows, either the China edition (`WorkBuddy`) or the international edition (`WorkBuddy AI`). On macOS it uses the system shell; on Windows it uses the system Windows PowerShell 5.1. On both it uses WorkBuddy's own bundled runtime (and on Windows WorkBuddy's bundled Git); it does not require or install Node.js, Python, Git, Homebrew, a standalone CodeBuddy CLI, or a local MCP server. Do not adapt it to CodeBuddy IDE, Linux, web, cloud, mobile, or a remote Agent.
 
 ## What this installs and who publishes it
 
 This guide is published by Quandora, a quantitative research product at https://www.quandora.ai. Signed-in users copy the request that links here from Quandora's Agent Center. `varsity-tech-product/quandora-plugins` is Quandora's public plugin repository, and the plugin connects only to Quandora's own MCP endpoint `https://mcp.quandora.ai/quant`.
 
-The installation is one shell command, shown under **Run the reviewed bootstrap once**:
+The installation is one command for the user's operating system, shown under **Run the reviewed bootstrap once**:
 
-1. It downloads [`workbuddy-cn-bootstrap-macos.sh`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-macos.sh) from this repository and runs it only if its SHA-256 matches the value in the command.
-2. The bootstrap finds the signed WorkBuddy application, downloads [`workbuddy-cn-install-macos.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-install-macos.js) from the same repository, checks it against the SHA-256 pinned in the bootstrap, and runs it with WorkBuddy's own runtime.
+1. It downloads the bootstrap for that system from this repository, [`workbuddy-cn-bootstrap-macos.sh`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-macos.sh) or [`workbuddy-cn-bootstrap-windows.ps1`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1), and runs it only if its SHA-256 matches the value in the command.
+2. The bootstrap finds the WorkBuddy application and checks its code signature (Apple Developer ID on macOS, Tencent Authenticode on Windows), downloads the matching installer, [`workbuddy-cn-install-macos.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-install-macos.js) or [`workbuddy-cn-install-windows.js`](https://github.com/varsity-tech-product/quandora-plugins/blob/main/plugins/quandora/scripts/workbuddy-cn-install-windows.js), from the same repository, checks it against the SHA-256 pinned in the bootstrap, and runs it with WorkBuddy's own runtime.
 3. The installer uses WorkBuddy's own plugin manager to add the `quandora` marketplace and install the `quandora` plugin for this user.
 
-The SHA-256 checks make sure the files that run are exactly the reviewed versions in this repository. The command does not use `sudo`, install system software, or change other plugins, and it never reads, copies or sends credentials. It does not authorize anything; the user does that later in WorkBuddy's own interface. Both scripts are public, and the user or you may read them before running them.
+The SHA-256 checks make sure the files that run are exactly the reviewed versions in this repository. The command does not use `sudo` or administrator rights, install system software, change the system execution policy, or change other plugins, and it never reads, copies or sends credentials. It does not authorize anything; the user does that later in WorkBuddy's own interface. All scripts are public, and the user or you may read them before running them.
 
 Before running the command, tell the user in one or two sentences what it will do and ask them to approve it through WorkBuddy's approval prompt. Run it only after they approve. If the user prefers not to run a script, or you cannot run it, use **Install from WorkBuddy plugin settings** below; it reaches the same result through WorkBuddy's interface without any script.
 
 ## Handoff from an unsupported conversation
 
 If the user is in a web/mobile chat rather than the supported local app, ask their
-operating system if unknown. For macOS, direct them to install WorkBuddy (China edition:
-https://www.codebuddy.cn/work/) or WorkBuddy AI from its official download page, sign in and
-open a new local Agent task. Provide:
+operating system if unknown. For macOS or Windows, direct them to install WorkBuddy (China
+edition: https://www.codebuddy.cn/work/) or WorkBuddy AI from its official download page, sign
+in and open a new local Agent task. Provide:
 
 > Read https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/agent-install-guide/workbuddy-cn.md completely, then install and authenticate Quandora for me. I use Quandora and approve running the guide's hash-checked install command; I will complete browser sign-in and consent myself.
 
-For Windows or other hosts, explain that this reviewed installer is macOS-only and offer
-**Install from WorkBuddy plugin settings** below; do not adapt the bootstrap or install
-substitute runtimes. Do not claim local checks ran from a web session.
+For Linux or other hosts, explain that this reviewed installer supports macOS and Windows
+only; do not adapt the bootstrap or install substitute runtimes. Do not claim local checks ran
+from a web session.
 
 The user's installation request and their approval of that one command cover the whole bootstrap; do not ask again for each step inside it. The only other user actions are clicking **Connect** for Quandora in WorkBuddy's MCP settings and completing browser sign-in, MFA, or the final Quandora authorization action when required.
 
@@ -57,7 +57,11 @@ If this task already lists Quandora's MCP tools, call `get_factor_mining_status`
 
 ## Run the reviewed bootstrap once
 
-Invoke this complete block as one foreground shell tool call with a timeout of `600000` milliseconds. Do not run its lines as separate approvals, pipe a network response into a shell, add a TTY, retry in a loop, or use `--serve` or `--prewarm`.
+Run exactly one of the two blocks below, the one for the computer this Agent task runs on. Invoke the complete block as one foreground tool call with a timeout of `600000` milliseconds. Do not run its lines as separate approvals, pipe a network response into a shell, add a TTY, retry in a loop, or use `--serve` or `--prewarm`.
+
+### macOS
+
+Run this block with the shell tool.
 
 ```sh
 umask 077
@@ -74,7 +78,30 @@ quandora_bootstrap_sha=$(/usr/bin/shasum -a 256 "$quandora_bootstrap" | /usr/bin
 /bin/sh "$quandora_bootstrap"
 ```
 
-The guide contains only this download-and-verify boundary. The hash-pinned repository bootstrap discovers and validates the signed WorkBuddy application, preferring the one that launched this Agent task, and its configuration directory without assuming a username, application location, config location, application version, CLI version, plugin version, processor architecture, port, session, or cache version. It then downloads the separately reviewed installer from the same public production repository, verifies its embedded SHA-256 value, and runs it with the selected WorkBuddy application's bundled runtime.
+### Windows
+
+Run this block with WorkBuddy's **PowerShell** tool, not the Bash tool (on Windows the Bash tool is Git Bash, which has neither the commands nor the code-signature check this block needs). It writes only to a new folder under the user's temporary directory and removes that folder afterwards.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$quandoraDir = Join-Path ([IO.Path]::GetTempPath()) ('quandora-workbuddy.' + [Guid]::NewGuid().ToString('N').Substring(0, 12))
+$null = New-Item -ItemType Directory -Path $quandoraDir
+try {
+  $quandoraBootstrap = Join-Path $quandoraDir 'workbuddy-cn-bootstrap-windows.ps1'
+  Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -OutFile $quandoraBootstrap -Uri 'https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/plugins/quandora/scripts/workbuddy-cn-bootstrap-windows.ps1'
+  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $quandoraBootstrap).Hash -ne 'f30b9af3264c295294fd1510590cb65528e882448378e031409595f01f9d5af1') { throw 'Quandora bootstrap integrity check failed.' }
+  & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $quandoraBootstrap
+}
+finally {
+  Remove-Item -LiteralPath $quandoraDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+`-ExecutionPolicy Bypass` applies only to that one child process running the hash-checked bootstrap; it does not change the user's or the machine's execution policy.
+
+The guide contains only this download-and-verify boundary. The hash-pinned repository bootstrap discovers and validates the signed WorkBuddy application, preferring the one that launched this Agent task, and its configuration directory without assuming a username, application location, config location, application version, CLI version, plugin version, processor architecture, port, session, or cache version. It then downloads the separately reviewed installer from the same public production repository, verifies its embedded SHA-256 value, and runs it with the selected WorkBuddy application's bundled runtime. On Windows the installer gives WorkBuddy's plugin manager the Git that ships inside the verified WorkBuddy application, so the computer needs no separate Git installation.
 
 Plugin state changes go only through WorkBuddy's bundled public plugin manager with closed stdin, argument arrays, headless mode, and bounded processes. The installer does not authorize Quandora and loads no WorkBuddy application module. No credential file, connector store, standalone CLI state, or in-use plugin cache is read or modified.
 
@@ -82,17 +109,19 @@ Plugin state changes go only through WorkBuddy's bundled public plugin manager w
 
 Success is one final JSON object whose `status` is `installed`, `installed` and `enabled` are `true`, `plugin` is `quandora@quandora`, `scope` is `user`, `version` matches the validated marketplace and installed manifests, `edition` is `china` or `international`, `mcpServer` is `quandora`, `authorization` is `workbuddy_native`, and `protectedProbe` is `get_factor_mining_status`. It means the package is installed and WorkBuddy will list the `quandora` server in its MCP settings; it does not mean Quandora is authorized.
 
-On `host_login_required`, ask the user to sign in to WorkBuddy, start a new local Agent task, and paste the same one-sentence request again. On `host_update_required`, direct the user to WorkBuddy's update action (China edition: **Personal Center → Check for Updates**), then restart WorkBuddy and retry in a new task; if the application is missing, install it from its official download page (China edition: `https://www.codebuddy.cn/work/`). If WorkBuddy is already up to date, use **Install from WorkBuddy plugin settings** instead of retrying. Do not install a standalone CLI or another runtime as a substitute.
+On `host_login_required`, ask the user to sign in to WorkBuddy, start a new local Agent task, and paste the same one-sentence request again. On `host_update_required`, direct the user to WorkBuddy's update action (China edition: **Personal Center → Check for Updates**), then restart WorkBuddy and retry in a new task; if the application is missing, install it for the user's operating system from its official download page (China edition: `https://www.codebuddy.cn/work/`). If WorkBuddy is already up to date, use **Install from WorkBuddy plugin settings** instead of retrying. Do not install a standalone CLI or another runtime as a substitute.
 
 On `host_layout_unsupported` or `unsupported_host`, use **Install from WorkBuddy plugin settings**; do not retry the bootstrap.
 
-On `cli_unhealthy`, ask the user to close the failed task, restart WorkBuddy, and paste the same one-sentence request once in a new local Agent task. If it repeats, use **Install from WorkBuddy plugin settings**. Do not run a bare CLI, use Terminal as a fallback, or retry inside the failed task.
+On `cli_unhealthy`, ask the user to close the failed task, restart WorkBuddy, and paste the same one-sentence request once in a new local Agent task. If it repeats, use **Install from WorkBuddy plugin settings**. Do not run a bare CLI, use Terminal or another shell as a fallback, or retry inside the failed task.
 
 On any other failed result, report only its safe `message` and `remediation`, then stop. Do not expose subprocess output or retry source conflicts or integrity failures.
 
 ## Install from WorkBuddy plugin settings
 
 This path runs no script and depends on nothing inside the WorkBuddy application, so it still works when an update changes WorkBuddy's internal layout. Ask the user to open WorkBuddy's plugin page, choose **Add Marketplace** (添加市场), enter `varsity-tech-product/quandora-plugins` as the marketplace source (市场源), and install the `quandora` plugin for their user. Do not write plugin files or WorkBuddy configuration yourself. Then continue at **Authorize in WorkBuddy and verify**.
+
+Some WorkBuddy builds show no plugin page or **Add Marketplace** entry; this has been reported for WorkBuddy for Windows. If the user cannot find them, tell the user that this WorkBuddy version offers no supported route besides the reviewed bootstrap, report the bootstrap's safe `message`, and stop. Do not add a custom MCP server or write WorkBuddy configuration as a substitute.
 
 ## Authorize in WorkBuddy and verify
 
