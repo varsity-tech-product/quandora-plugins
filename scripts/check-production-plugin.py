@@ -83,6 +83,16 @@ WORKBUDDY_GUIDE = REPOSITORY_ROOT / "agent-install-guide" / "workbuddy-cn.md"
 WORKBUDDY_SCRIPT_REF = re.compile(
     r"varsity-tech-product/quandora-plugins/(?:blob/)?([^/\s'\"]+)/plugins/quandora/scripts(?=/workbuddy-|['\"])"
 )
+# WorkBuddy's WebFetch goes through a remote fetch service that served a stale guide for at least
+# 26 minutes after a push. The install request has the Agent download the guide with curl, which
+# reads raw GitHub directly like the bootstrap download does.
+WORKBUDDY_GUIDE_URL = (
+    "https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/agent-install-guide/workbuddy-cn.md"
+)
+WORKBUDDY_PROMPT_OPENING = (
+    f"Download {WORKBUDDY_GUIDE_URL} with curl in your shell tool (the Bash tool on Windows) "
+    "instead of WebFetch, read it completely,"
+)
 WORKBUDDY_SCRIPT_BASE_HANDOFFS = (
     'QUANDORA_WORKBUDDY_SCRIPT_BASE_URL="$quandora_scripts" /bin/sh "$quandora_bootstrap"',
     "$env:QUANDORA_WORKBUDDY_SCRIPT_BASE_URL = $quandoraScripts",
@@ -1411,6 +1421,16 @@ def _check_workbuddy_script_commit(errors: list[str], guide: str) -> None:
                 )
 
 
+def _check_workbuddy_install_prompt(errors: list[str], guide: str) -> None:
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    prompts = [line for line in readme.splitlines() if WORKBUDDY_GUIDE_URL in line]
+    handoffs = [line[2:] for line in guide.splitlines() if line.startswith("> ") and WORKBUDDY_GUIDE_URL in line]
+    if len(prompts) != 1 or len(handoffs) != 1 or prompts != handoffs:
+        errors.append("WorkBuddy install prompt must be the same single line in README.md and the guide's handoff")
+    if not all(prompt.startswith(WORKBUDDY_PROMPT_OPENING) for prompt in prompts + handoffs):
+        errors.append("WorkBuddy install prompt must have the Agent download the guide with curl instead of WebFetch")
+
+
 def _check_production_delivery(errors: list[str]) -> None:
     expected_url = "https://mcp.quandora.ai/quant"
     for filename in (".mcp.json", "mcp.json"):
@@ -1435,6 +1455,7 @@ def _check_production_delivery(errors: list[str]) -> None:
     scripts = PLUGIN_ROOT / "scripts"
     guide = WORKBUDDY_GUIDE.read_text(encoding="utf-8")
     _check_workbuddy_script_commit(errors, guide)
+    _check_workbuddy_install_prompt(errors, guide)
     installers: dict[str, str] = {}
     for bootstrap_name, installer_name, pin in WORKBUDDY_PLATFORM_SCRIPTS:
         bootstrap = scripts / bootstrap_name
