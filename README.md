@@ -137,7 +137,7 @@ In a new Cursor Desktop Agent chat, enter:
 /add-plugin quandora@https://github.com/varsity-tech-product/quandora-plugins
 ```
 
-After installation, authenticate the plugin-provided `quandora` Remote MCP server in the browser, then start a new Agent chat before invoking Factor Mining, Factor Analysis, Strategy Building, Strategy Analysis, or Paper Trading.
+After installation, authenticate the plugin-provided `quandora` Remote MCP server in the browser, then start a new Agent chat before using Quandora.
 
 #### CodeBuddy CLI
 
@@ -229,8 +229,6 @@ Sign in from the plugin card that Antigravity shows in chat, or from the plugin 
 Antigravity callback page then shows an authorization code, copy it into Antigravity's own
 **Enter authorization code** field; never paste it into a chat. Start a new conversation if the
 Quandora tools are not yet listed.
-
-Complete authorization in the browser, then start a new session before invoking Factor Mining, Factor Analysis, Strategy Building, Strategy Analysis, or Paper Trading.
 
 ## Use
 
