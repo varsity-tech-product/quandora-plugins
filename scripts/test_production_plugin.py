@@ -525,10 +525,14 @@ class ConnectionPolicyTests(unittest.TestCase):
                 self.rejected(f"WorkBuddy supported editions differ between bootstrap and installer: {name}")
                 installer.write_text(original)
 
-    def test_windows_installer_clears_the_agent_plugin_install_switch(self):
-        installer = self.plugin / "scripts/workbuddy-cn-install-windows.js"
-        installer.write_text(installer.read_text().replace('  "CODEBUDDY_DISABLE_PLUGIN_INSTALLS",\n', "", 1))
-        self.rejected("WorkBuddy Windows installer must clear the Agent harness plugin-install switch")
+    def test_workbuddy_installers_clear_the_agent_plugin_install_switch(self):
+        for name in ("workbuddy-cn-install-macos.js", "workbuddy-cn-install-windows.js"):
+            with self.subTest(installer=name):
+                installer = self.plugin / "scripts" / name
+                original = installer.read_text()
+                installer.write_text(original.replace('  "CODEBUDDY_DISABLE_PLUGIN_INSTALLS",\n', "", 1))
+                self.rejected(f"WorkBuddy installer must clear the Agent harness plugin-install switch: {name}")
+                installer.write_text(original)
 
     def test_workbuddy_installers_keep_the_package_skill_set(self):
         installer = self.plugin / "scripts/workbuddy-cn-install-windows.js"

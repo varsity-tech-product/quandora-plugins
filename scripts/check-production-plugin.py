@@ -1406,15 +1406,14 @@ def _check_production_delivery(errors: list[str]) -> None:
         editions = re.search(r"const SUPPORTED_EDITIONS = new Map\(\[(.*?)\]\);", installer, re.DOTALL)
         if not editions or set(re.findall(r'\["([^"]+)",', editions.group(1))) != bootstrap_ids:
             errors.append(f"WorkBuddy supported editions differ between bootstrap and installer: {installer_name}")
-    # WorkBuddy for Windows' Agent shell inherits CODEBUDDY_DISABLE_PLUGIN_INSTALLS=1 from its
-    # Agent harness; a plugin manager started with it installs nothing and still exits 0.
-    runtime_keys = re.search(
-        r"const AGENT_RUNTIME_ENV_KEYS = (\[.*?\]);",
-        installers.get("workbuddy-cn-install-windows.js", ""),
-        re.DOTALL,
-    )
-    if not runtime_keys or '"CODEBUDDY_DISABLE_PLUGIN_INSTALLS"' not in runtime_keys.group(1):
-        errors.append("WorkBuddy Windows installer must clear the Agent harness plugin-install switch")
+    # WorkBuddy's Agent shell, on macOS and Windows, inherits CODEBUDDY_DISABLE_PLUGIN_INSTALLS=1
+    # from its Agent harness; a plugin manager started with it installs nothing and still exits 0.
+    for installer_name, installer in installers.items():
+        runtime_keys = re.search(r"const AGENT_RUNTIME_ENV_KEYS = (\[.*?\]);", installer, re.DOTALL)
+        if not runtime_keys or '"CODEBUDDY_DISABLE_PLUGIN_INSTALLS"' not in runtime_keys.group(1):
+            errors.append(
+                f"WorkBuddy installer must clear the Agent harness plugin-install switch: {installer_name}"
+            )
     for text in (*installers.values(), guide):
         if "get_factor_mining_status" not in text:
             errors.append("WorkBuddy protected probe must use canonical status tool")
