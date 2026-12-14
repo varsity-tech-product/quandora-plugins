@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The WorkBuddy guide names a commit; the check reads it from history.
+          fetch-depth: 0
       - name: Validate manifests and skills
         run: python3 scripts/check-production-plugin.py
       - name: Check connection policy regressions

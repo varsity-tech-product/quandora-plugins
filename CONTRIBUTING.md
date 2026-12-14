@@ -19,6 +19,15 @@ reviewed production WorkBuddy installation/authorization scripts. These are expl
 other plugin-root scripts remain rejected. WorkBuddy component hashes and the bootstrap hash in
 the installation guide must be updated together when their contents change.
 
+The WorkBuddy guide downloads its bootstrap, and passes the bootstrap the installer source, from
+one named commit instead of `main`. A copy of the guide that a fetch cache kept after a release
+then still runs the scripts its hashes pin. To change a WorkBuddy bootstrap or installer, commit
+the script change, run `python3 scripts/pin-workbuddy-scripts.py` to point the guide at that commit
+and rewrite the bootstrap hashes, then commit the guide. A file cannot name the commit that contains
+it, so this takes two commits. Merge such a pull request with a merge commit so the named commit
+stays on `main`. The check requires the named commit to be in `HEAD`'s history and to hold the
+working tree's scripts, so CI checks out the full history.
+
 The check is database-free and must remain suitable for pull-request CI.
 
 All eight Skills share `plugins/quandora/references/connection-and-security.md` and

@@ -1,6 +1,8 @@
 """Exercise package, research-routing and connection boundaries in disposable copies."""
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -8,6 +10,17 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# Package copies leave out .git; the WorkBuddy script-commit check reads this clone's history instead.
+GIT_ENV = {
+    **os.environ,
+    "GIT_DIR": subprocess.run(
+        ["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, text=True, capture_output=True, check=True
+    ).stdout.strip(),
+}
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True, check=True).stdout.strip()
 
 
 class ConnectionPolicyTests(unittest.TestCase):
@@ -23,7 +36,7 @@ class ConnectionPolicyTests(unittest.TestCase):
     def check(self):
         result = subprocess.run(
             [sys.executable, str(self.root / "scripts/check-production-plugin.py")],
-            text=True, capture_output=True,
+            text=True, capture_output=True, env=GIT_ENV,
         )
         return result.returncode, result.stdout + result.stderr
 
@@ -552,6 +565,65 @@ class ConnectionPolicyTests(unittest.TestCase):
                 self.append(bootstrap, "# changed bootstrap")
                 self.rejected(f"WorkBuddy bootstrap guide integrity mismatch: {name}")
                 bootstrap.write_text(original)
+
+    def workbuddy_guide(self):
+        guide = self.root / "agent-install-guide/workbuddy-cn.md"
+        text = guide.read_text()
+        commit = re.search(r"quandora-plugins/([0-9a-f]{40})/plugins/quandora/scripts", text).group(1)
+        return guide, text, commit
+
+    def test_workbuddy_guide_names_its_scripts_by_commit(self):
+        guide, text, commit = self.workbuddy_guide()
+        for label, changed in (
+            ("main everywhere", text.replace(commit, "main")),
+            ("main in one block", text.replace(commit, "main", 1)),
+            ("short commit", text.replace(commit, commit[:12])),
+        ):
+            with self.subTest(label):
+                guide.write_text(changed)
+                self.rejected("WorkBuddy guide must name its scripts by one full commit SHA, not a branch")
+        guide.write_text(text)
+
+    def test_workbuddy_guide_commit_must_exist(self):
+        guide, text, commit = self.workbuddy_guide()
+        guide.write_text(text.replace(commit, "f" * 40))
+        self.rejected(f"WorkBuddy guide script commit {'f' * 40} is not in this clone")
+
+    def test_workbuddy_guide_commit_must_hold_the_current_scripts(self):
+        guide, text, commit = self.workbuddy_guide()
+        last_change = git("log", "-1", "--format=%H", commit, "--", "plugins/quandora/scripts/workbuddy-cn-install-macos.js")
+        older = git("rev-parse", f"{last_change}^")
+        guide.write_text(text.replace(commit, older))
+        self.rejected("WorkBuddy guide script commit differs from the working tree: workbuddy-cn-install-macos.js")
+        guide.write_text(text)
+        self.append(self.plugin / "scripts/workbuddy-cn-bootstrap-windows.ps1", "# changed bootstrap")
+        self.rejected("WorkBuddy guide script commit differs from the working tree: workbuddy-cn-bootstrap-windows.ps1")
+
+    def test_workbuddy_guide_passes_its_commit_to_the_bootstrap(self):
+        guide, text, _ = self.workbuddy_guide()
+        for handoff, without in (
+            ('QUANDORA_WORKBUDDY_SCRIPT_BASE_URL="$quandora_scripts" /bin/sh', "/bin/sh"),
+            ("  $env:QUANDORA_WORKBUDDY_SCRIPT_BASE_URL = $quandoraScripts\n", ""),
+        ):
+            with self.subTest(handoff=handoff):
+                self.assertIn(handoff, text)
+                guide.write_text(text.replace(handoff, without, 1))
+                self.rejected("WorkBuddy guide must pass its script commit to the bootstrap")
+        guide.write_text(text)
+
+    def test_pin_helper_rewrites_commit_and_bootstrap_hashes(self):
+        guide, text, commit = self.workbuddy_guide()
+        stale = re.sub(r"'[0-9a-f]{64}'", "'" + "0" * 64 + "'", text.replace(commit, "main"))
+        guide.write_text(stale)
+        self.rejected("WorkBuddy bootstrap guide integrity mismatch")
+        result = subprocess.run(
+            [sys.executable, str(self.root / "scripts/pin-workbuddy-scripts.py"), commit],
+            text=True, capture_output=True, env=GIT_ENV,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(guide.read_text(), text)
+        code, output = self.check()
+        self.assertEqual(code, 0, output)
 
 
 if __name__ == "__main__":

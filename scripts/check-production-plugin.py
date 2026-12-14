@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -74,6 +75,17 @@ PRODUCTION_SUPPORT_SCRIPTS = CLAUDE_PLUGIN_SUPPORT_SCRIPTS | {
 WORKBUDDY_PLATFORM_SCRIPTS = (
     ("workbuddy-cn-bootstrap-macos.sh", "workbuddy-cn-install-macos.js", "INSTALLER_SHA256='{}'"),
     ("workbuddy-cn-bootstrap-windows.ps1", "workbuddy-cn-install-windows.js", "$InstallerSha256 = '{}'"),
+)
+# The WorkBuddy guide downloads its bootstrap, and passes the bootstrap the installer source, from one
+# commit rather than `main`: a stale cached copy of the guide then still gets the scripts its hashes
+# pin. scripts/pin-workbuddy-scripts.py rewrites the commit and the bootstrap hashes.
+WORKBUDDY_GUIDE = REPOSITORY_ROOT / "agent-install-guide" / "workbuddy-cn.md"
+WORKBUDDY_SCRIPT_REF = re.compile(
+    r"varsity-tech-product/quandora-plugins/(?:blob/)?([^/\s'\"]+)/plugins/quandora/scripts(?=/workbuddy-|['\"])"
+)
+WORKBUDDY_SCRIPT_BASE_HANDOFFS = (
+    'QUANDORA_WORKBUDDY_SCRIPT_BASE_URL="$quandora_scripts" /bin/sh "$quandora_bootstrap"',
+    "$env:QUANDORA_WORKBUDDY_SCRIPT_BASE_URL = $quandoraScripts",
 )
 PUBLIC_PROSE_CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 MAX_MAIN_SKILL_LINES = 220
@@ -1358,6 +1370,47 @@ RUN_FACTOR_VERSION_ACTION_PATHS = (
 )
 
 
+def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(["git", *args], cwd=REPOSITORY_ROOT, capture_output=True, check=False)
+
+
+def _check_workbuddy_script_commit(errors: list[str], guide: str) -> None:
+    refs = set(WORKBUDDY_SCRIPT_REF.findall(guide))
+    if len(refs) != 1 or not re.fullmatch(r"[0-9a-f]{40}", next(iter(refs))):
+        errors.append(
+            "WorkBuddy guide must name its scripts by one full commit SHA, not a branch: "
+            + ", ".join(sorted(refs) or ["none"])
+        )
+        return
+    commit = refs.pop()
+    for handoff in WORKBUDDY_SCRIPT_BASE_HANDOFFS:
+        if handoff not in guide:
+            errors.append(f"WorkBuddy guide must pass its script commit to the bootstrap: {handoff}")
+    try:
+        known = _git("cat-file", "-e", f"{commit}^{{commit}}").returncode == 0
+    except FileNotFoundError:
+        errors.append("WorkBuddy script commit check needs git")
+        return
+    if not known:
+        errors.append(
+            f"WorkBuddy guide script commit {commit} is not in this clone; fetch the full history"
+        )
+        return
+    if _git("merge-base", "--is-ancestor", commit, "HEAD").returncode != 0:
+        errors.append(
+            f"WorkBuddy guide script commit {commit} is not in HEAD's history; "
+            "merge WorkBuddy script changes with a merge commit"
+        )
+    for bootstrap_name, installer_name, _ in WORKBUDDY_PLATFORM_SCRIPTS:
+        for name in (bootstrap_name, installer_name):
+            pinned = _git("show", f"{commit}:plugins/quandora/scripts/{name}")
+            if pinned.returncode != 0 or pinned.stdout != (PLUGIN_ROOT / "scripts" / name).read_bytes():
+                errors.append(
+                    f"WorkBuddy guide script commit differs from the working tree: {name}; "
+                    "commit the script change, then run scripts/pin-workbuddy-scripts.py"
+                )
+
+
 def _check_production_delivery(errors: list[str]) -> None:
     expected_url = "https://mcp.quandora.ai/quant"
     for filename in (".mcp.json", "mcp.json"):
@@ -1380,7 +1433,8 @@ def _check_production_delivery(errors: list[str]) -> None:
             if any(token in text for token in ("quandora-staging", "mcp-staging.", "quandora-plugins-staging")):
                 errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: staging identity leaked into production")
     scripts = PLUGIN_ROOT / "scripts"
-    guide = (REPOSITORY_ROOT / "agent-install-guide/workbuddy-cn.md").read_text(encoding="utf-8")
+    guide = WORKBUDDY_GUIDE.read_text(encoding="utf-8")
+    _check_workbuddy_script_commit(errors, guide)
     installers: dict[str, str] = {}
     for bootstrap_name, installer_name, pin in WORKBUDDY_PLATFORM_SCRIPTS:
         bootstrap = scripts / bootstrap_name
