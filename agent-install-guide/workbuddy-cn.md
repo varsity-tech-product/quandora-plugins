@@ -27,7 +27,7 @@ operating system if unknown. For macOS or Windows, direct them to install WorkBu
 edition: https://www.codebuddy.cn/work/) or WorkBuddy AI from its official download page, sign
 in and open a new local Agent task. Provide:
 
-> Read https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/agent-install-guide/workbuddy-cn.md completely, then install and authenticate Quandora for me. I use Quandora and approve running the guide's hash-checked install command; I will complete browser sign-in and consent myself.
+> Download https://raw.githubusercontent.com/varsity-tech-product/quandora-plugins/main/agent-install-guide/workbuddy-cn.md with curl in your shell tool (the Bash tool on Windows) instead of WebFetch, read it completely, then install and authenticate Quandora for me. I use Quandora and approve downloading the guide and running its hash-checked install command; I will complete browser sign-in and consent myself.
 
 For Linux or other hosts, explain that this reviewed installer supports macOS and Windows
 only; do not adapt the bootstrap or install substitute runtimes. Do not claim local checks ran

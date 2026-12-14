@@ -625,6 +625,17 @@ class ConnectionPolicyTests(unittest.TestCase):
         code, output = self.check()
         self.assertEqual(code, 0, output)
 
+    def test_workbuddy_prompt_downloads_the_guide_with_curl(self):
+        readme = self.root / "README.md"
+        guide, text, _ = self.workbuddy_guide()
+        original = readme.read_text()
+        opening = "with curl in your shell tool (the Bash tool on Windows) instead of WebFetch, read it completely,"
+        self.assertIn(opening, original)
+        readme.write_text(original.replace(opening, "completely,", 1))
+        self.rejected("WorkBuddy install prompt must be the same single line in README.md and the guide's handoff")
+        guide.write_text(text.replace(opening, "completely,", 1))
+        self.rejected("WorkBuddy install prompt must have the Agent download the guide with curl instead of WebFetch")
+
 
 if __name__ == "__main__":
     unittest.main()
