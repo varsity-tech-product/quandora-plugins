@@ -107,7 +107,7 @@ Plugin state changes go only through WorkBuddy's bundled public plugin manager w
 
 ## Installer result
 
-Success is one final JSON object whose `status` is `installed`, `installed` and `enabled` are `true`, `plugin` is `quandora@quandora`, `scope` is `user`, `version` matches the validated marketplace and installed manifests, `edition` is `china` or `international`, `mcpServer` is `quandora`, `authorization` is `workbuddy_native`, and `protectedProbe` is `get_factor_mining_status`. It means the package is installed and WorkBuddy will list the `quandora` server in its MCP settings; it does not mean Quandora is authorized. Until the user authorizes it, WorkBuddy shows that server as not connected, in some versions as failed.
+Success is one final JSON object whose `status` is `installed`, `installed` and `enabled` are `true`, `plugin` is `quandora@quandora`, `scope` is `user`, `version` matches the validated marketplace and installed manifests, `edition` is `china` or `international`, `mcpServer` is `quandora`, `authorization` is `workbuddy_native`, and `protectedProbe` is `get_factor_mining_status`. It means the package is installed and WorkBuddy will list the `quandora` server in its MCP settings once it has restarted; it does not mean Quandora is authorized. Until the user authorizes it, WorkBuddy shows that server as not connected, in some versions as failed.
 
 On `host_login_required`, ask the user to sign in to WorkBuddy, start a new local Agent task, and paste the same one-sentence request again. On `host_update_required`, direct the user to WorkBuddy's update action (China edition: **Personal Center → Check for Updates**), then restart WorkBuddy and retry in a new task; if the application is missing, install it for the user's operating system from its official download page (China edition: `https://www.codebuddy.cn/work/`). If WorkBuddy is already up to date, use **Install from WorkBuddy plugin settings** instead of retrying. Do not install a standalone CLI or another runtime as a substitute.
 
@@ -127,14 +127,20 @@ Some WorkBuddy builds show no plugin page or **Add Marketplace** entry; this has
 
 WorkBuddy starts Quandora's authorization only when the user clicks **Connect** for the server; its background connection checks never open the browser. Do not wait for a prompt.
 
-After `installed`, tell the user in the same message that Quandora is installed and needs one authorization step in WorkBuddy. Say plainly what they will see first: until they authorize it, WorkBuddy shows `quandora` as not connected. Some versions mark it as needing authentication (需要认证); others, including WorkBuddy for Windows 5.12, count it as failed (失败) in the MCP panel and show a connection error with **Reconnect** (重连). That is the normal state of an installed server that is not yet authorized, not a failed installation. Then ask them to:
+After `installed`, tell the user in the same message that Quandora is installed and needs a WorkBuddy restart and one authorization step. WorkBuddy reliably loads a newly installed plugin's MCP server only when it starts: WorkBuddy for Windows 5.13.1 did not list `quandora` until it was restarted. You cannot restart WorkBuddy from this task, because WorkBuddy runs it; the task and its conversation are kept across the restart.
 
-1. Open **Experts · Skills · Connectors → Connectors → Custom MCP** (China edition: **连接器 → 自定义 MCP**). This opens WorkBuddy's MCP server management panel, which also lists MCP servers that come from plugins.
-2. Find `quandora`, shown as coming from the plugin `quandora`. If it is not listed yet, quit and reopen WorkBuddy; WorkBuddy picks up a newly installed plugin's server when it refreshes plugins and at startup.
-3. Click **Connect** (连接) next to it, or **Reconnect** (重连) where WorkBuddy shows the connection error; both start the same authorization. WorkBuddy opens the Quandora page in the browser, where the user completes sign-in, MFA, and the final authorization action. Afterwards the server is marked connected and is no longer counted as failed.
+Say plainly what they will see after the restart: until they authorize it, WorkBuddy shows `quandora` as not connected. Some versions mark it as needing authentication (需要认证); others, including WorkBuddy for Windows 5.12, count it as failed (失败) in the MCP panel and show a connection error with **Reconnect** (重连). That is the normal state of an installed server that is not yet authorized, not a failed installation. Then ask them to:
+
+1. Quit WorkBuddy completely and open it again. Closing the window is not enough: on Windows, also quit it from its icon in the system tray; on macOS, use **Quit WorkBuddy** (or **Quit WorkBuddy AI**).
+2. Open **Experts · Skills · Connectors → Connectors → Custom MCP** (China edition: **连接器 → 自定义 MCP**). This opens WorkBuddy's MCP server management panel, which also lists MCP servers that come from plugins.
+3. Find `quandora`, shown as coming from the plugin `quandora`. If it is already marked connected, an earlier authorization was kept and there is nothing to click.
+4. Otherwise click **Connect** (连接) next to it, or **Reconnect** (重连) where WorkBuddy shows the connection error; both start the same authorization. WorkBuddy opens the Quandora page in the browser, where the user completes sign-in, MFA, and the final authorization action. Afterwards the server is marked connected and is no longer counted as failed.
+5. Return to this task and say they are done.
+
+If `quandora` is still not listed after a complete restart, report that WorkBuddy did not load the installed plugin's server and stop.
 
 The chat input's **+ → Connectors** menu lists only WorkBuddy marketplace connectors; Quandora does not appear there. Do not operate the browser page, open an authorization URL yourself, add a custom MCP server, reinstall the plugin, or start a second attempt while one is open.
 
-After the user finishes, call `get_factor_mining_status` in this task; WorkBuddy makes Quandora's tools available once the server is connected.
+When the user returns to this task, call `get_factor_mining_status`; WorkBuddy makes Quandora's tools available once the server is connected.
 
 Success is a successful `get_factor_mining_status` call through WorkBuddy's own `quandora` server. Then tell the user that production Quandora is installed and authorized. If the call still fails with an authentication error after the user completed the browser step, report that WorkBuddy did not adopt the authorization and stop; do not reinstall, add a custom MCP server, or loop.
