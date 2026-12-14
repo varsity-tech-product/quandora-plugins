@@ -230,8 +230,6 @@ Antigravity callback page then shows an authorization code, copy it into Antigra
 **Enter authorization code** field; never paste it into a chat. Start a new conversation if the
 Quandora tools are not yet listed.
 
-Complete authorization in the browser, then start a new session before invoking Factor Mining, Factor Analysis, Strategy Building, Strategy Analysis, or Paper Trading.
-
 ## Use
 
 In Codex, select **Quandora Account** from the Skill picker or reference
