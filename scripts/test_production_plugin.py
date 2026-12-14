@@ -484,7 +484,11 @@ class ConnectionPolicyTests(unittest.TestCase):
 
     def test_stale_installer_hash_is_rejected(self):
         self.append(self.plugin / "scripts/workbuddy-cn-install-macos.js", "// changed component")
-        self.rejected("WorkBuddy component integrity mismatch")
+        self.rejected("WorkBuddy component integrity mismatch: workbuddy-cn-install-macos.js")
+
+    def test_stale_windows_installer_hash_is_rejected(self):
+        self.append(self.plugin / "scripts/workbuddy-cn-install-windows.js", "// changed component")
+        self.rejected("WorkBuddy component integrity mismatch: workbuddy-cn-install-windows.js")
 
     def test_run_factor_version_paths_keep_the_unlisted_fallback(self):
         for relative in ("skills/factor-mining/SKILL.md", "references/research-playbooks.md"):
@@ -498,23 +502,38 @@ class ConnectionPolicyTests(unittest.TestCase):
                 path.write_text(original)
 
     def test_workbuddy_installer_cannot_load_application_modules(self):
-        installer = self.plugin / "scripts/workbuddy-cn-install-macos.js"
-        original = installer.read_text()
-        for statement in (
-            'const auth = require(path.join(resources, "app.asar", "main", "auth.js"));',
-            'const auth = require("/Applications/WorkBuddy.app/Contents/Resources/app.asar/main/auth.js");',
-            'const tar = await import("./tar.js");',
-        ):
-            with self.subTest(statement=statement):
-                installer.write_text(original.replace('"use strict";\n', f'"use strict";\n{statement}\n', 1))
-                self.rejected("WorkBuddy installer may load only Node built-in modules")
-        installer.write_text(original)
+        for name in ("workbuddy-cn-install-macos.js", "workbuddy-cn-install-windows.js"):
+            installer = self.plugin / "scripts" / name
+            original = installer.read_text()
+            for statement in (
+                'const auth = require(path.join(resources, "app.asar", "main", "auth.js"));',
+                'const auth = require("/Applications/WorkBuddy.app/Contents/Resources/app.asar/main/auth.js");',
+                'const tar = await import("./tar.js");',
+            ):
+                with self.subTest(installer=name, statement=statement):
+                    installer.write_text(original.replace('"use strict";\n', f'"use strict";\n{statement}\n', 1))
+                    self.rejected(f"{name}: WorkBuddy installer may load only Node built-in modules")
+            installer.write_text(original)
 
     def test_workbuddy_editions_must_match(self):
-        installer = self.plugin / "scripts/workbuddy-cn-install-macos.js"
-        installer.write_text(installer.read_text().replace(
-            '  ["com.workbuddy.workbuddy-ai", "international"],\n', "", 1))
-        self.rejected("WorkBuddy supported editions differ between bootstrap and installer")
+        for name in ("workbuddy-cn-install-macos.js", "workbuddy-cn-install-windows.js"):
+            with self.subTest(installer=name):
+                installer = self.plugin / "scripts" / name
+                original = installer.read_text()
+                installer.write_text(original.replace(
+                    '  ["com.workbuddy.workbuddy-ai", "international"],\n', "", 1))
+                self.rejected(f"WorkBuddy supported editions differ between bootstrap and installer: {name}")
+                installer.write_text(original)
+
+    def test_windows_installer_clears_the_agent_plugin_install_switch(self):
+        installer = self.plugin / "scripts/workbuddy-cn-install-windows.js"
+        installer.write_text(installer.read_text().replace('  "CODEBUDDY_DISABLE_PLUGIN_INSTALLS",\n', "", 1))
+        self.rejected("WorkBuddy Windows installer must clear the Agent harness plugin-install switch")
+
+    def test_workbuddy_installers_keep_the_package_skill_set(self):
+        installer = self.plugin / "scripts/workbuddy-cn-install-windows.js"
+        installer.write_text(installer.read_text().replace('  "portfolio-trading-analysis",\n', "", 1))
+        self.rejected("WorkBuddy expected Skill set differs from package: workbuddy-cn-install-windows.js")
 
     def test_workbuddy_guide_keeps_the_protected_probe(self):
         guide = self.root / "agent-install-guide/workbuddy-cn.md"
@@ -522,8 +541,13 @@ class ConnectionPolicyTests(unittest.TestCase):
         self.rejected("WorkBuddy protected probe must use canonical status tool")
 
     def test_stale_bootstrap_guide_hash_is_rejected(self):
-        self.append(self.plugin / "scripts/workbuddy-cn-bootstrap-macos.sh", "# changed bootstrap")
-        self.rejected("WorkBuddy bootstrap guide integrity mismatch")
+        for name in ("workbuddy-cn-bootstrap-macos.sh", "workbuddy-cn-bootstrap-windows.ps1"):
+            with self.subTest(bootstrap=name):
+                bootstrap = self.plugin / "scripts" / name
+                original = bootstrap.read_text()
+                self.append(bootstrap, "# changed bootstrap")
+                self.rejected(f"WorkBuddy bootstrap guide integrity mismatch: {name}")
+                bootstrap.write_text(original)
 
 
 if __name__ == "__main__":

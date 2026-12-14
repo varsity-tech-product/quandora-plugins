@@ -62,7 +62,19 @@ CLAUDE_PLUGIN_SUPPORT_SCRIPTS = {
     "claude-mcp-login-macos.sh",
     "claude-mcp-login-windows.ps1",
 }
-PRODUCTION_SUPPORT_SCRIPTS = CLAUDE_PLUGIN_SUPPORT_SCRIPTS | {'workbuddy-cn-install-macos.js', 'workbuddy-cn-bootstrap-macos.sh', 'workbuddy-mcp-login-macos.sh', 'workbuddy-mcp-login-windows.ps1'}
+PRODUCTION_SUPPORT_SCRIPTS = CLAUDE_PLUGIN_SUPPORT_SCRIPTS | {
+    'workbuddy-cn-install-macos.js',
+    'workbuddy-cn-bootstrap-macos.sh',
+    'workbuddy-cn-install-windows.js',
+    'workbuddy-cn-bootstrap-windows.ps1',
+    'workbuddy-mcp-login-macos.sh',
+    'workbuddy-mcp-login-windows.ps1',
+}
+# Each WorkBuddy bootstrap pins its installer's SHA-256 with this assignment pattern.
+WORKBUDDY_PLATFORM_SCRIPTS = (
+    ("workbuddy-cn-bootstrap-macos.sh", "workbuddy-cn-install-macos.js", "INSTALLER_SHA256='{}'"),
+    ("workbuddy-cn-bootstrap-windows.ps1", "workbuddy-cn-install-windows.js", "$InstallerSha256 = '{}'"),
+)
 PUBLIC_PROSE_CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 MAX_MAIN_SKILL_LINES = 220
 MAX_CODEX_DEFAULT_PROMPT_CHARS = 128
@@ -1368,31 +1380,42 @@ def _check_production_delivery(errors: list[str]) -> None:
             if any(token in text for token in ("quandora-staging", "mcp-staging.", "quandora-plugins-staging")):
                 errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: staging identity leaked into production")
     scripts = PLUGIN_ROOT / "scripts"
-    bootstrap = scripts / "workbuddy-cn-bootstrap-macos.sh"
-    source = bootstrap.read_text(encoding="utf-8")
-    digest = hashlib.sha256((scripts / "workbuddy-cn-install-macos.js").read_bytes()).hexdigest()
-    if f"INSTALLER_SHA256='{digest}'" not in source:
-        errors.append("WorkBuddy component integrity mismatch: workbuddy-cn-install-macos.js")
     guide = (REPOSITORY_ROOT / "agent-install-guide/workbuddy-cn.md").read_text(encoding="utf-8")
-    if hashlib.sha256(bootstrap.read_bytes()).hexdigest() not in guide:
-        errors.append("WorkBuddy bootstrap guide integrity mismatch")
-    installer = (scripts / "workbuddy-cn-install-macos.js").read_text(encoding="utf-8")
-    declared = re.search(r"const EXPECTED_SKILLS = (\[.*?\]);", installer, re.DOTALL)
-    if not declared or set(re.findall(r'"([^"\n]+)"', declared.group(1))) != REQUIRED_SKILLS:
-        errors.append("WorkBuddy expected Skill set differs from package")
+    installers: dict[str, str] = {}
+    for bootstrap_name, installer_name, pin in WORKBUDDY_PLATFORM_SCRIPTS:
+        bootstrap = scripts / bootstrap_name
+        digest = hashlib.sha256((scripts / installer_name).read_bytes()).hexdigest()
+        if pin.format(digest) not in bootstrap.read_text(encoding="utf-8"):
+            errors.append(f"WorkBuddy component integrity mismatch: {installer_name}")
+        if hashlib.sha256(bootstrap.read_bytes()).hexdigest() not in guide:
+            errors.append(f"WorkBuddy bootstrap guide integrity mismatch: {bootstrap_name}")
+        installers[installer_name] = (scripts / installer_name).read_text(encoding="utf-8")
+    for installer_name, installer in installers.items():
+        declared = re.search(r"const EXPECTED_SKILLS = (\[.*?\]);", installer, re.DOTALL)
+        if not declared or set(re.findall(r'"([^"\n]+)"', declared.group(1))) != REQUIRED_SKILLS:
+            errors.append(f"WorkBuddy expected Skill set differs from package: {installer_name}")
+    # macOS reads the bundle identifier from Info.plist; Windows reads the same identifier
+    # from WorkBuddy's bundled CLI product file. Both must accept exactly the same editions.
+    source = (scripts / "workbuddy-cn-bootstrap-macos.sh").read_text(encoding="utf-8")
     listed = re.search(r"^readonly SUPPORTED_BUNDLE_IDS='([^']*)'$", source, re.MULTILINE)
     cased = re.search(r"^\s*([a-z0-9.|-]+)\) return 0 ;;$", source, re.MULTILINE)
-    editions = re.search(r"const SUPPORTED_EDITIONS = new Map\(\[(.*?)\]\);", installer, re.DOTALL)
     bootstrap_ids = set(listed.group(1).split()) if listed else set()
-    if (
-        not bootstrap_ids
-        or not cased
-        or set(cased.group(1).split("|")) != bootstrap_ids
-        or not editions
-        or set(re.findall(r'\["([^"]+)",', editions.group(1))) != bootstrap_ids
-    ):
+    if not bootstrap_ids or not cased or set(cased.group(1).split("|")) != bootstrap_ids:
         errors.append("WorkBuddy supported editions differ between bootstrap and installer")
-    for text in (installer, guide):
+    for installer_name, installer in installers.items():
+        editions = re.search(r"const SUPPORTED_EDITIONS = new Map\(\[(.*?)\]\);", installer, re.DOTALL)
+        if not editions or set(re.findall(r'\["([^"]+)",', editions.group(1))) != bootstrap_ids:
+            errors.append(f"WorkBuddy supported editions differ between bootstrap and installer: {installer_name}")
+    # WorkBuddy for Windows' Agent shell inherits CODEBUDDY_DISABLE_PLUGIN_INSTALLS=1 from its
+    # Agent harness; a plugin manager started with it installs nothing and still exits 0.
+    runtime_keys = re.search(
+        r"const AGENT_RUNTIME_ENV_KEYS = (\[.*?\]);",
+        installers.get("workbuddy-cn-install-windows.js", ""),
+        re.DOTALL,
+    )
+    if not runtime_keys or '"CODEBUDDY_DISABLE_PLUGIN_INSTALLS"' not in runtime_keys.group(1):
+        errors.append("WorkBuddy Windows installer must clear the Agent harness plugin-install switch")
+    for text in (*installers.values(), guide):
         if "get_factor_mining_status" not in text:
             errors.append("WorkBuddy protected probe must use canonical status tool")
     # WorkBuddy owns authorization; its application modules are private and change between
