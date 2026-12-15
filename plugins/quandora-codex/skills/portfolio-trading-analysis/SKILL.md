@@ -6,7 +6,7 @@ description: Manages Simulation accounts and runs and analyzes actual forward-te
 # Portfolio Trading Analysis
 
 Follow [Connection and Security](../../references/connection-and-security.md) for automatic
-recovery and the once-per-session release check, and [Failed mutations](../../references/failed-mutations.md) after a failed mutating call; preserve existing update authority.
+recovery, exact-name tool lookup and the once-per-session release check, and [Failed mutations](../../references/failed-mutations.md) after a failed mutating call; preserve existing update authority.
 Follow [Research intent and evidence](../../references/research-workflows.md) for backtest/forward
 scope, capability-aware conclusions and authorization-preserving handoffs, and
 [Research notebook](../../references/research-notebook.md) for Simulation decision notes.
@@ -62,16 +62,16 @@ segments. Share/publication management belongs to `$portfolio-building`.
 Research creation and backtests belong to `$strategy-building` and `$portfolio-building`.
 `get_portfolio_backtest` is a read-only prerequisite for resolving an automatic Monitoring association.
 
-## Account ROI and individual Run performance
+## Account balances and Run performance
 
-For account balance or cumulative account ROI, use `get_simulation_account_performance(account_id)`
-or `get_live_account_performance(account_id)`. These also work when no Run is active.
-For one execution, use `get_portfolio_trading_run_performance(portfolio_trading_run_id)` or
-`get_live_account_run_performance(account_id, run_id)` with the exact trading execution ID.
-Read [Account and Run metrics](references/account-run-metrics.md) before interpreting these fields.
-The old Live `get_live_account_facts(section="performance")` is still Run-scoped, never Account ROI.
-If a new tool is unavailable, follow connection recovery; report unavailable performance rather
-than substituting legacy ROI, summing Runs or calculating from a first observed snapshot.
+Use `get_simulation_account_performance(account_id)` or `get_live_account_performance(account_id)` for `account_equity_usdt` and `account_metric_availability`, including idle accounts.
+Use `list_simulation_accounts` for `available_balance_usdt` with `balance_readiness`. For Live available balance, report that current account tools do not expose the field. Do not call identity tools for balances or infer balances from equity.
+Returns, PnL, drawdown and Sharpe are Run-scoped only. Never derive an account return from equity or balance changes.
+For "how is my Live account doing", resolve the account and current Run with `list_live_accounts`
+and `get_live_account`, then read `get_live_account_run_performance(account_id, run_id)`.
+Use `get_portfolio_trading_run_performance(portfolio_trading_run_id)` for the exact Simulation execution.
+Read [Account balances and Run metrics](references/account-run-metrics.md) for history, idle accounts and risk.
+If required tools are unavailable, follow connection recovery and report missing performance. Keep each Run separate.
 
 ## Automatic Monitoring of a Shared Portfolio
 

@@ -6,7 +6,7 @@ description: Selects complementary Strategies at equal initial capital and build
 # Portfolio Building
 
 Follow [Connection and Security](../../references/connection-and-security.md) for automatic
-recovery and the once-per-session release check; preserve existing update authority. After a
+recovery, exact-name tool lookup and the once-per-session release check; preserve existing update authority. After a
 failed mutating call, follow [Failed mutations](../../references/failed-mutations.md).
 Follow [Research intent and evidence](../../references/research-workflows.md) for backtest/forward
 scope, capability-aware conclusions and authorization-preserving handoffs.

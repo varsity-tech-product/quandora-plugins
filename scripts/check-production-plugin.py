@@ -1023,6 +1023,36 @@ def _check_skills(
             if retired in paper_text:
                 errors.append(f"portfolio-trading-analysis: retired contract remains: {retired!r}")
 
+        metrics_path = paper_path.parent / "references/account-run-metrics.md"
+        required_metrics = (
+            "Returns, PnL, drawdown and Sharpe",
+            "Never derive an account return",
+            "get_live_account_run_performance(account_id, run_id)",
+            "get_portfolio_trading_run_performance(portfolio_trading_run_id)",
+        )
+        for path in (paper_path, metrics_path):
+            text = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+            for marker in required_metrics:
+                if marker not in text:
+                    errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: missing Run-only performance boundary {marker!r}")
+        for path in (paper_path, metrics_path):
+            text = " ".join(path.read_text(encoding="utf-8").split()) if path.is_file() else ""
+            for marker in ("`account_equity_usdt`", "`account_metric_availability`",
+                           "`list_simulation_accounts`", "`available_balance_usdt`", "`balance_readiness`",
+                           "current account tools do not expose the field"):
+                if marker not in text:
+                    errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: missing account balance tool guidance {marker!r}")
+            if "for account equity and balances" in text or "available balance fields" in text:
+                errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: account performance promises balance fields")
+        metrics_text = metrics_path.read_text(encoding="utf-8") if metrics_path.is_file() else ""
+        for line in metrics_text.splitlines():
+            if line.startswith("| Account valuation |") and re.search(r"balance|wallet", line, re.I):
+                errors.append("account-run-metrics.md: account performance promises balance fields")
+        for path in sorted(paper_path.parent.rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            if re.search(r"account_roi|account_equity_change_usdt|FIRST_RUN_ACCOUNT_EQUITY_CHANGE", text, re.I):
+                errors.append(f"{path.relative_to(REPOSITORY_ROOT)}: retired account return guidance remains")
+
 
 
 def _check_runtime_markdown(errors: list[str], skill_files: dict[str, Path]) -> None:
@@ -1283,6 +1313,9 @@ def _check_connection_policy(errors: list[str], skill_files: dict[str, Path]) ->
         "Do not display token lifetimes", "same installed package",
         "A failed check is nonblocking", "without guessing",
         "Preserve explicit version pins", "existing update authorization",
+        "Look each tool up by its exact name",
+        "is not evidence that the tool is missing",
+        "Never print full declarations for the whole catalog",
     ):
         if marker not in text.replace("**", ""):
             errors.append(f"shared connection policy: missing recovery boundary {marker!r}")

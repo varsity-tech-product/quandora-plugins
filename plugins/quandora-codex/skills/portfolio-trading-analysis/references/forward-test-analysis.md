@@ -19,10 +19,10 @@ and the available number of rebalance/execution events. Do not invent a minimum 
 
 ## Net finance and execution
 
-For balance and return, first follow [Account and Run metrics](account-run-metrics.md).
-Use the canonical Account performance tool for cumulative account equity change/ROI,
-and the exact Run performance tool for execution ROI, net PnL and NAV. The net ledger
-below describes the selected Run's book, not cumulative account performance.
+For balance and return, first follow [Account balances and Run metrics](account-run-metrics.md).
+Use account tools for equity and balances, and the exact Run performance tools for ROI,
+net PnL, NAV and available risk metrics. Never derive an account return from equity or
+balance changes. The net ledger below describes the selected Run's book.
 
 For Monitoring/Simulation use `get_portfolio_net_snapshot` for the authoritative current net book,
 `list_portfolio_net_equity_points` for available net-equity coverage,
