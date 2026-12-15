@@ -40,13 +40,32 @@ Fix only that argument against the current tool schema and retry; if the schema 
 field, refresh tool discovery first. After two rejections at the same path, stop and report the
 returned error. It is never an account or permission block.
 
+## Find tools by exact name
+
+Some hosts load MCP tools lazily. The Agent may start with no Quandora tool declarations,
+or with only part of the catalog, and must find the rest through the host's tool search or
+tool index. Quandora exposes more than a hundred tools with long declarations, so a listing
+of the whole catalog is often truncated, and a search returns only its best few matches.
+A truncated alphabetical listing can stop at the `create_*` tools and hide every `get_*`,
+`list_*` and `submit_*` tool.
+
+- Look each tool up by its exact name from the Skill before calling it, one name per lookup:
+  search for the name itself, or filter the tool index for names ending in it. Hosts add a
+  server prefix to the name.
+- In Codex, MCP tools are deferred: filter `ALL_TOOLS` by `name` when it is available,
+  otherwise call `tool_search` with the exact tool name, then call the tool it returns.
+- For an overview, list names only. Never print full declarations for the whole catalog.
+- A tool absent from a truncated, paginated or search-limited listing
+  is not evidence that the tool is missing. Declare it unavailable only after an exact-name
+  lookup fails, then follow the next section.
+
 ## Connected, but workflow tools are missing
 
 A successful version check or `get_factor_mining_status` proves only that particular
 read works. It does not prove that the connection exposes the tools needed for the
 user's workflow. A current plugin package cannot add permissions to an existing OAuth grant.
 
-Before declaring a workflow unavailable, use the host's supported tool search/discovery
+Before declaring a workflow unavailable, look up each required tool by exact name as above
 and complete any discovery pagination. Compare the resulting catalog with the relevant
 Skill's required tools. For Portfolio creation this includes `list_strategy_families`,
 `list_strategies`, `create_portfolio` and `submit_portfolio_backtest`. Do not call a mutation

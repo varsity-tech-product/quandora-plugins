@@ -56,6 +56,54 @@ class ConnectionPolicyTests(unittest.TestCase):
         code, output = self.check()
         self.assertEqual(code, 0, output)
 
+    def test_run_only_performance_boundaries_are_required(self):
+        for relative in ("SKILL.md", "references/account-run-metrics.md"):
+            path = self.skill.parent / relative
+            original = path.read_text()
+            for marker in ("Returns, PnL, drawdown and Sharpe", "Never derive an account return",
+                           "get_live_account_run_performance(account_id, run_id)",
+                           "get_portfolio_trading_run_performance(portfolio_trading_run_id)"):
+                with self.subTest(file=relative, marker=marker):
+                    path.write_text(original.replace(marker, "Removed performance boundary"))
+                    self.rejected("missing Run-only performance boundary")
+                    path.write_text(original)
+
+    def test_account_balance_tool_guidance_is_required(self):
+        for relative in ("SKILL.md", "references/account-run-metrics.md"):
+            path = self.skill.parent / relative
+            original = path.read_text()
+            for marker in ("`account_equity_usdt`", "`account_metric_availability`",
+                           "`list_simulation_accounts`", "`available_balance_usdt`", "`balance_readiness`",
+                           "current account tools do not expose the field"):
+                with self.subTest(file=relative, marker=marker):
+                    path.write_text(original.replace(marker, "Removed balance guidance"))
+                    self.rejected("missing account balance tool guidance")
+                    path.write_text(original)
+
+    def test_account_performance_balance_promises_are_rejected(self):
+        metrics = self.skill.parent / "references/account-run-metrics.md"
+        original = metrics.read_text()
+        for field in ("available balance fields", "`available_balance_usdt`", "wallet balance"):
+            with self.subTest(field=field):
+                metrics.write_text(original.replace(
+                    "`account_equity_usdt`, `account_metric_availability`",
+                    f"`account_equity_usdt`, {field}, `account_metric_availability`",
+                ))
+                self.rejected("account performance promises balance fields")
+                metrics.write_text(original)
+        self.append(self.skill, "Use account performance for account equity and balances.")
+        self.rejected("account performance promises balance fields")
+
+    def test_retired_account_returns_are_rejected_in_skill_references(self):
+        for relative in ("SKILL.md", "references/account-run-metrics.md", "references/forward-test-analysis.md"):
+            path = self.skill.parent / relative
+            original = path.read_text()
+            for field in ("account_roi", "account_equity_change_usdt", "account_roi_baseline_equity_usdt", "FIRST_RUN_ACCOUNT_EQUITY_CHANGE"):
+                with self.subTest(file=relative, field=field):
+                    self.append(path, f"Report `{field}` as the account return.")
+                    self.rejected("retired account return guidance remains")
+                    path.write_text(original)
+
     def test_strategy_optional_window_boundaries_are_required(self):
         workflow = self.plugin / "skills/strategy-building/references/ordinary-strategy-workflow.md"
         original = workflow.read_text()
@@ -370,6 +418,16 @@ class ConnectionPolicyTests(unittest.TestCase):
         guide = self.plugin / "references/plugin-update.md"
         guide.write_text(guide.read_text().replace("codex plugin marketplace upgrade quandora", "skip refresh"))
         self.rejected("host-managed refresh/update command")
+
+    def test_exact_name_tool_lookup_is_required(self):
+        original = self.policy.read_text()
+        for marker in ("Look each tool up by its exact name",
+                       "is not evidence that the tool is missing",
+                       "Never print full declarations for the whole catalog"):
+            with self.subTest(marker=marker):
+                self.policy.write_text(original.replace(marker, "Removed lookup rule"))
+                self.rejected("missing recovery boundary")
+                self.policy.write_text(original)
 
     def test_unsafe_mutation_recovery(self):
         self.policy.write_text(self.policy.read_text().replace(

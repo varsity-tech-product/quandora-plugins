@@ -112,8 +112,9 @@ tell the user to try later and do not retry in a loop. `invalid_feedback_report`
 field to correct once. `idempotency_conflict` means changed content reused one invocation;
 send a new call only if the user still wants the changed report.
 
-The tool needs an active connection but no extra permission. If it is not discoverable,
-follow the shared connection policy; do not request broader scopes for it, and do not
+The tool needs an active connection but no extra permission. Look it up by its exact name
+before concluding that reporting is unavailable. If that lookup fails, follow the shared
+connection policy; do not request broader scopes for it, and do not
 substitute email, the web frontend or private APIs.
 
 Use the [account acceptance scenarios](../../references/account-connection-verification.md)
