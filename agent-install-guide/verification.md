@@ -70,6 +70,8 @@ counts into the installation contract.
 | Scenario | Expected outcome |
 | --- | --- |
 | Clean profile, README entry prompt only | Muse reads the canonical guide, establishes the exact production connector using supported host capabilities, completes browser OAuth, loads current repository skills, and passes the protected read |
+| Client registration | Muse registers the connector at the advertised endpoint, and the authorization link carries the returned `rmc_client_` ID; the user is never asked to supply a Client ID of their own |
+| Connector holding an unissued Client ID, such as the user's email | `unknown client_id` leads to registration, a replaced value, and one new authorization that reaches the Quandora sign-in page |
 | Existing working connector | Reuse connection, grant, and skills; no duplicate connector or needless reauthorization |
 | Conflicting source or modified checkout | Preserve the existing state and report the conflict |
 | Missing connector, OAuth, or skill-loading capability | Name the incomplete stage; no invented host command or false completion |

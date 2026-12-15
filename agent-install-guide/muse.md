@@ -29,7 +29,28 @@ Use Muse's supported remote MCP integration inside the Custom Connector workflow
 
 Start discovery at `https://mcp.quandora.ai/quant`. Follow the resource metadata URL advertised by its authentication challenge; the current production discovery document is <https://mcp.quandora.ai/.well-known/oauth-protected-resource/quant>. Verify that its resource matches the endpoint and discover authorization-server metadata from the advertised issuer.
 
-Use the currently advertised authorization, token, registration, revocation, and PKCE capabilities through Muse's supported OAuth integration. For a new public client, use the supported authorization-code flow with PKCE and registration when required. Keep client registration, redirect handling, token exchange, refresh, and storage inside the supported connector runtime and secure credential store. Do not ask the user for an API key or to paste a token, callback URL, or code into the conversation.
+Use the currently advertised authorization, token, registration, revocation, and PKCE capabilities through Muse's supported OAuth integration. Quandora accepts public clients only: use the authorization-code flow with PKCE and the client ID from the registration step below. Keep client registration, redirect handling, token exchange, refresh, and storage inside the supported connector runtime and secure credential store. Do not ask the user for an API key or to paste a token, callback URL, or code into the conversation.
+
+### Register the client; never ask the user for a Client ID
+
+Quandora issues OAuth client IDs only through dynamic client registration. The Client ID identifies the Muse connector, not a person: it is not the user's email, username, or account ID, and the user has no value to enter. There is no client secret.
+
+1. Before creating the authorization link, send a JSON `POST` to the `registration_endpoint` from the discovered metadata, unless the connector runtime has already registered this connector:
+
+   ```json
+   {
+     "client_name": "Muse",
+     "redirect_uris": ["<the connector's exact OAuth callback URL>"],
+     "token_endpoint_auth_method": "none"
+   }
+   ```
+
+   Take the callback URL from Muse's connector runtime; it must match the `redirect_uri` of the authorization link exactly. Muse used `https://agent.meta.ai/api/hatch/oauth/callback` in December 2026. Confirm the current value instead of assuming it.
+2. Set the returned `client_id`, which starts with `rmc_client_`, as the connector's Client ID. Leave any client secret empty. Use the same ID for authorization, token exchange, and refresh.
+3. Fill in a Client ID field yourself. If only the user can fill in Muse's form, register first, then give the user the returned `client_id` and name the field it belongs in. A client ID is not a secret.
+4. Check that the `client_id` in the authorization link starts with `rmc_client_` before giving the link to the user. The user enters their email only on the Quandora sign-in page that the link opens.
+
+The response `{"error":"invalid_client","error_description":"unknown client_id"}` means the connector sent an ID that Quandora did not issue, often the user's email. Register the client, replace the value, and start one new authorization. Do not retry with the same ID or ask the user for another account detail.
 
 For the user's requested full Quandora integration, derive the requested permissions from the server's current advertised scopes and show them through the normal consent flow. The user signs in to Quandora and grants the permissions they choose. Discovering scopes does not grant them. Preserve an intentional restricted grant and report which requested capabilities remain unavailable. Newly added scopes require a supported consent update; do not silently expand an existing grant.
 
