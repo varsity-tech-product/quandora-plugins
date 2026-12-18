@@ -166,8 +166,8 @@ prerequisite or substitute for these reads. See
 [evidence-contract.md](references/evidence-contract.md).
 
 An explicit official export uses `download_result_bundle` with `kind: "official_factor"`: the
-persisted source-free `OFFICIAL_FACTOR_RESULT_BUNDLE` (retained IS/OOS/ALL artifacts and raw signal,
-no `plugin.py`). Follow [Unified Result Bundle Download](../../references/result-bundle-download.md),
+source-free `OFFICIAL_FACTOR_RESULT_BUNDLE` with IS artifacts and raw signal, no `plugin.py`. The
+server removes every out-of-sample and ALL-window artifact before the ZIP reaches an agent. Follow [Unified Result Bundle Download](../../references/result-bundle-download.md),
 verify size and SHA-256, never repackage the ZIP, and keep the IS chart-analysis scope. A missing
 bundle is `not_available`, not proof of ongoing packaging.
 

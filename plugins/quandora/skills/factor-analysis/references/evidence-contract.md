@@ -79,8 +79,8 @@ them.
 - Dataset provenance is descriptive server metadata, not permission to access provider storage.
 - Product responses are safe projections and may intentionally omit internal fields.
 - Result Bundle, PNG, and raw-artifact tools are optional export transports. Official exports use
-  the persisted full source-free ZIP with retained IS/OOS/ALL artifacts and raw signal. They never
-  include `plugin.py`. The bounded analysis tools retain their declared IS scope; do not relabel it.
+  the source-free ZIP with IS artifacts and raw signal; the server removes every out-of-sample and
+  ALL-window artifact before it reaches an agent. They never include `plugin.py`. The bounded analysis tools retain their declared IS scope; do not relabel it.
 - Prefer HTTP streaming downloads and verify byte size and checksum before reporting a saved file.
   Chunk reads are a compatibility fallback, not a prerequisite to downloading.
 - For PNG/raw downloads, HTTP 400/404/409 and integrity failures are not transient retry advice.
