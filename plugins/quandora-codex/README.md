@@ -91,7 +91,7 @@ opaque page token byte-for-byte.
 
 ## Result files
 
-All complete Result Bundle exports use `download_result_bundle(kind, id)`. Follow
+All Result Bundle exports use `download_result_bundle(kind, id)`. Follow
 [Unified Result Bundle Download](references/result-bundle-download.md) for the canonical
 selectors, retryable HTTP links, resume and integrity verification. Large ZIPs do not use
 MCP base64 chunks; the host needs an HTTP/file download capability.

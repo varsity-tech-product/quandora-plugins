@@ -43,7 +43,7 @@ failed member entries are not a fresh recovery observation. Read the current run
 for recovery facts; a later current snapshot can include healed members without changing
 an older ZIP. Do not claim the agent read contents from a ticket alone.
 
-Complete ZIPs use the shared [Unified Result Bundle Download](result-bundle-download.md)
+Whole-ZIP exports use the shared [Unified Result Bundle Download](result-bundle-download.md)
 workflow. HTTP download and resume do not have the legacy MCP chunk size cap. If the host
 cannot fetch the returned URL, report the concrete transport limitation; do not claim the
 ready bundle is missing or that the download succeeded.
