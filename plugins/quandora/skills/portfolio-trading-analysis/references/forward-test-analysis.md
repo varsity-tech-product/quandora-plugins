@@ -12,7 +12,8 @@ source identity, start time and observation cutoff. Legacy simulated mode aliase
 Live accounts. Changes to a definition or newly tuned versions form separate validation segments;
 do not concatenate selected successful segments into one forward track record.
 
-Historical OOS remains a backtest. Forward evidence must have actually occurred after the selected
+`IS`, `OOS` and `ALL` keep their returned meanings, and `ALL` includes IS. Historical OOS remains a
+backtest. Forward evidence must have actually occurred after the selected
 definition was frozen and the run began. Preserve `as_of`, collection timestamps, readiness and
 record coverage. Report how much history exists, including incomplete days, missing observations
 and the available number of rebalance/execution events. Do not invent a minimum universal horizon.

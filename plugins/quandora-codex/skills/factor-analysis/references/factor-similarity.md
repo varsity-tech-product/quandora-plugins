@@ -6,8 +6,9 @@ The server sorts and groups, but it never sets a threshold or delivers a verdict
 "duplicate", "redundant" or "hedge" is your inference: state the statistic, its value and its
 `status` next to it.
 
-Use [Research playbooks](../../../references/research-playbooks.md) for when to call these tools,
-reference thresholds and the consecutive-repeat stop rule.
+Use [Factor call orders](../../../references/factor-call-orders.md) for when to call these tools and
+the consecutive-repeat stop rule, and
+[Similarity reference values](../../../references/similarity-reference-values.md) for thresholds.
 
 ## Inputs
 
@@ -59,8 +60,8 @@ Two tools measure against the active official Factors with the same statistics, 
 window as above.
 
 - The candidate is exactly one of `factor_run_id` (a completed attempt-1 FactorRun of a
-  caller-owned Factor) or `official_factor_id` (an official row's selector from
-  `list_eligible_strategy_factors`). Sending both or neither is rejected.
+  caller-owned Factor) or `official_factor_id` (from the `search_quandora_objects` row whose
+  `source` is `official`). Sending both or neither is rejected.
 - Rows identify an official Factor as `official_factor`: `{official_factor_id, name,
   primary_horizon}`. There is no run ID, `same_factor_family` or `direct_lineage`. `candidate` is
   `{factor_run, official_factor}`; the one you did not send is `null`.
@@ -100,7 +101,7 @@ unavailable.
 - An exact reverse gives `value` ≈ −1 and `ic_curve` ≈ −1, but `long_short` ≈ +1.
 - `same_factor_family` and `direct_lineage` (`parent` or `child`) say whether the pair is related
   lineage rather than an independent idea.
-- All statistics use the IS window (2022-01-01 to 2023-12-31). They say nothing about OOS behavior.
+- All statistics cover 2022-01-01 to 2023-12-31 (the IS window). State that period with the values.
 
 ## Filing groups into factor LibraryFolders
 

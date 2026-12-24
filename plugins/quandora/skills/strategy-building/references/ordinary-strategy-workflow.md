@@ -7,7 +7,7 @@ Use `query` and `filters` only as accepted by this eligible-factor tool. Preserv
 constraint and copy `next_page_token` byte-for-byte on requested continuation.
 
 Before selecting members for a multi-factor Strategy, follow the grouping and pairwise-comparison
-order in [Research playbooks](../../../references/research-playbooks.md) and the evidence and
+order in [Strategy call order](../../../references/strategy-call-order.md) and the evidence and
 decision rules in [Factor selection and signal weighting](factor-selection-and-weighting.md).
 Preserve exact supplied Factors; report their redundancy instead of silently substituting members.
 

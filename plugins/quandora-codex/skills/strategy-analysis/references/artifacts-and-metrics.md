@@ -59,4 +59,6 @@ server files it under the version with `run_id`. Publication evidence has no not
 - `IS` means in-sample.
 - `OOS` means a separately declared out-of-sample scope.
 - `ALL` combines available scopes and includes IS; it is not pure OOS.
+- Historical `OOS` is still a backtest. Do not claim out-of-sample improvement when selection and
+  evaluation reuse the same sample.
 - Always report the exact artifact label and window rather than upgrading the scope in prose.

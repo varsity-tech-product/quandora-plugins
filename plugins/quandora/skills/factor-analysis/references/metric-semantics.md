@@ -53,8 +53,7 @@ are present.
 ## Turnover
 
 - Factor cross-sectional turnover is `mean(sum(abs(delta weight)))`.
-- It is not divided by two. Do not compare the number directly with Strategy daily turnover without
-  naming the convention difference.
+- It is not divided by two. Name that convention whenever you compare it with a turnover that is.
 - High turnover is evidence of implementation pressure, not proof that realized performance will
   fail. Test fee sensitivity and signal smoothing as controlled experiments.
 

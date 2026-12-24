@@ -1,35 +1,22 @@
 # Research intent and evidence
 
-Factor Mining, Factor Analysis, Strategy Building, Strategy Analysis, Portfolio Building and
-Portfolio Analysis work on backtests. Portfolio Trading Analysis owns forward-test management
-and analysis. A Factor supplies a prediction; a Strategy turns admitted Factors into trading
-rules; a Portfolio allocates initial capital between exact Strategies.
+Every research Skill follows this contract for the user's intent, evidence and claims.
 
 A Family (FactorFamily, StrategyFamily, PortfolioFamily) is the immutable lineage tree that holds
 each version of one idea. A LibraryFolder is only the user's classification of finished works;
 moving a work between LibraryFolders never changes its Family.
 
-## Select the workflow by intent
+## Follow the user's intent
 
-| User intent | Owner | Action boundary |
-| --- | --- | --- |
-| Author, validate or backtest a Factor | `$factor-mining` | Use the scoped input contract and authorized submission |
-| Diagnose an existing Factor | `$factor-analysis` | Read exact evidence; propose experiments without submitting |
-| Select eligible Factors, create or backtest a Strategy | `$strategy-building` | Preserve immutable definitions and explicit backtest intent |
-| Diagnose a Strategy or produce its research card | `$strategy-analysis` | Read exact evidence; distinguish signal and implementation issues |
-| Select Strategies, allocate capital, build, share or favorite a Portfolio | `$portfolio-building` | Separate design-only, composition, backtest and sharing intent |
-| Compare a Portfolio backtest with its actual members | `$portfolio-analysis` | Read exact evidence; hand chosen controls to the builder |
-| Manage Simulation accounts/runs or analyze forward evidence | `$portfolio-trading-analysis` | Analysis-only is read-only; explicit Simulation management uses supported writes; real Live is read-only |
-
-An analysis may hand a controlled experiment (a new Factor version, Strategy or Portfolio backtest)
-to its builder; it never creates accounts, sharing grants or Trading changes. Choose research
-settings from the goal, context and returned candidates, and record the reason in the decision's
-`research_note` (`hypothesis` for a new direction, `change_summary` otherwise). Carry that choice
-through handoffs without waiting for confirmation. Explicit analysis-only or design-only requests
-retain their scope. An optimization uses a bounded set of controlled experiments, not indefinite
-search. Never silently change supplied members, weights, data, dates or objectives. Explain a real
-admission failure without replacing the rejected inputs. Record conclusions in the
-[Research notebook](research-notebook.md).
+Analysis-only is read-only apart from its notebook conclusion. An analysis may hand a controlled
+experiment to the builder of the object it analyzed; it never creates accounts, sharing grants or
+Trading changes. Choose research settings from the goal, context and returned candidates, and record
+the reason in the decision's `research_note` (`hypothesis` for a new direction, `change_summary`
+otherwise). Carry that choice through handoffs without waiting for confirmation. Explicit
+analysis-only or design-only requests retain their scope. An optimization uses a bounded set of
+controlled experiments, not indefinite search. Never silently change supplied members, weights,
+data, dates or objectives. Explain a real admission failure without replacing the rejected inputs.
+Record conclusions in the [Research notebook](research-notebook.md).
 
 Never create, start, pause, resume or stop a Simulation account or run unless the user asked for
 that exact operation. When research suggests one, list the exact Portfolio or run, proposed
@@ -57,10 +44,10 @@ latest, nearby or better-performing run. Use [Name discovery](object-discovery.m
 Shared child research remains in its returned access context; visibility is not ownership or
 permission to compose those children into Mine. Do not bypass a grant with owner tools.
 
-`IS`, `OOS` and `ALL` retain their returned meanings; ALL includes IS. Only analyze windows the
-public evidence actually exposes. Historical OOS is still a backtest. Forward evidence starts
-after the selected definition was frozen and the actual run began; a historical replay does not
-become forward evidence. Changed definitions or newly tuned versions require a separate segment.
+State the period each result covers and keep its conclusion within that period. A backtest over any
+historical period is still a backtest. Forward evidence starts after the selected definition was
+frozen and the actual run began; a historical replay does not become forward evidence. Changed
+definitions or newly tuned versions require a separate segment.
 
 Use the evidence ladder: **Observed**, **Inference**, **Alternative**, **Experiment**. Missing,
 pending or null evidence is unavailable, never zero. Do not infer causality from a backtest or
@@ -72,7 +59,7 @@ reported as derived comparisons, with the sources and units stated.
 
 | Claim | Required evidence | Available read path | If insufficient |
 | --- | --- | --- | --- |
-| Factor validity and decay | Exact authorized Factor Card, Health and numeric charts | Factor Analysis owner/official reads | Report the exposed scope and missing sections |
+| Factor validity and decay | Exact authorized Factor Card, Health and numeric charts | Factor Analysis owner/official reads | Report the covered period and missing sections |
 | Strategy logic and implementation | Frozen specification, factor references, execution window, retained artifacts and six-chart data | Strategy Analysis reads | Limit each claim to its ready artifacts |
 | Portfolio result and member comparison | Exact PortfolioRun, actual source StrategyRuns, aligned windows and canonical metrics/curves | `get_portfolio_backtest`, `get_portfolio_backtest_result`, authorized member research | Report aggregate results independently; no invented same-window comparison |
 | Cross-Strategy prediction/rank correlation | Synchronized predictions on common dates/assets and a declared calculation | No dedicated guaranteed public projection | Report unavailable; individual decile charts are not raw joint predictions |
@@ -86,7 +73,7 @@ submit a new experiment or to require a local runtime, ZIP, notebook or export.
 
 Predeclare the objective, baseline and validation window before optimizing. If selection and
 evaluation reuse the same sample, label the result in-sample exploratory evidence. Do not claim
-out-of-sample improvement or global optimality from that comparison.
+confirmed improvement or global optimality from that comparison.
 
 Use the user's language. Preserve exact schema names and identities where they aid verification;
 do not force every answer into a full report or create files unless requested.

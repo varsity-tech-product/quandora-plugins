@@ -6,7 +6,7 @@ tools. It does not depend on a user-local archive or runtime.
 ## Identity And Ownership
 
 - Resolve one exact selector before analysis: terminal `job_id` for caller-owned evidence, or the
-  active `official_factor_id` from `list_eligible_strategy_factors`.
+  active `official_factor_id` from the `search_quandora_objects` row whose `source` is `official`.
 - `list_owned_factor_families` and `get_factor_family_history` may be used for bounded owner-scoped discovery.
 - `get_factor_backtest_window_cards`, `get_factor_backtest_chart_data`, and `get_factor_backtest_source` must all remain correlated to the selected
   `job_id`.
@@ -39,8 +39,11 @@ Section pages are bounded by `offset` and `limit`. Follow only the returned `nex
 same job and section. Preserve point order, integers, finite numbers, and null values. Do not fill a
 missing page from PNG pixels, local parquet, or an inferred series.
 
-The public external-agent contract is IS-only. Do not relabel it as OOS or ALL even if an upstream
-system retains private internal windows.
+Card and chart evidence covers the in-sample (IS) period on the Factor Card: `cs_window`, or
+`health_check.window` on older cards. Its `end` is the first day after the period, so an `end` of
+2024-01-01 means data through 2023-12-31. The period is fixed: a new run changes the source or
+`fwd_period`, and its card covers the same period. State it with each conclusion. When asked about
+later dates, say what the result covers and that it does not show how the Factor behaves after that.
 
 Chart data returns weekly level curves by default (monthly beyond two years); per-period series stay
 daily. Request `resolution: "daily"` only when a daily detail decides a claim, and
@@ -55,7 +58,6 @@ execute, evaluate, or use it to access the local filesystem or network.
 
 `get_official_factor_source` returns `source_status: "restricted"` with formula null and no
 source. This is authoritative and must not be bypassed through hidden evidence job identifiers.
-The official full-sample export is separately authorized and remains source-free.
 
 Use source only to explain mechanism, warm-up, intentional abstention, filters, or invalid
 denominators that cannot be resolved from Factor Card and numerical evidence. To see what an owned
@@ -77,13 +79,13 @@ them.
 - `unavailable` means the evidence cannot support that claim. Preserve the gap.
 - Missing Health or `health_check.passed=null` is unknown, never pass.
 - Dataset provenance is descriptive server metadata, not permission to access provider storage.
-- Product responses are safe projections and may intentionally omit internal fields.
-- Result Bundle, PNG, and raw-artifact tools are optional export transports. Official exports use
-  the source-free ZIP with IS artifacts and raw signal; the server removes every out-of-sample and
-  ALL-window artifact before it reaches an agent. They never include `plugin.py`. The bounded analysis tools retain their declared IS scope; do not relabel it.
+- Base each claim on a field the response returns.
+- Result Bundle and PNG tools are optional export transports. Official exports use the source-free
+  ZIP with IS artifacts and never include `plugin.py`. The bounded analysis tools cover the same
+  period.
 - Prefer HTTP streaming downloads and verify byte size and checksum before reporting a saved file.
   Chunk reads are a compatibility fallback, not a prerequisite to downloading.
-- For PNG/raw downloads, HTTP 400/404/409 and integrity failures are not transient retry advice.
+- For PNG downloads, HTTP 400/404/409 and integrity failures are not transient retry advice.
   A 410 ticket is used or expired: never replay that URL. After a confirmed transient transfer
   failure, obtain at most one fresh ticket for the same exact artifact, respecting retry guidance.
   A gateway/internal error alone does not authorize rerunning research or changing the selector.
