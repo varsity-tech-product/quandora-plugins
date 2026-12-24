@@ -14,11 +14,11 @@ scope, capability-aware conclusions and authorization-preserving handoffs, and
 Analyze one exact cross-sectional Strategy run as a non-submitting research workflow. Pair the
 canonical owned run snapshot with retained artifacts and bounded six-chart data, or use the
 authorized Publication projection without assuming that it exposes the same private evidence.
-Distinguish observed evidence from inference, alternatives, and proposed experiments. Mint a
+Distinguish signal from implementation issues, and observed evidence from inference, alternatives,
+and proposed experiments. Mint a
 short-lived artifact download ticket only when the user explicitly requests an export.
 
-Use only the configured `quandora` MCP connection. Never ask the user to paste secrets into
-chat.
+Use only the configured `quandora` MCP connection. Never ask the user to paste secrets.
 
 For archive waits, stale `sync_failed`, inline `too_large`, or bundle channel limits,
 follow [Strategy delivery recovery](../../references/strategy-delivery-recovery.md).
@@ -210,8 +210,8 @@ as the notebook conclusion in the user's language, also for analysis-only reques
 7. decision and optional handoff.
 
 Use the user's language for the answer even though this skill package is written in English.
-
-Use [Research playbooks](../../references/research-playbooks.md) for goal-based call orders and similarity decisions.
+Use [Strategy call order](../../references/strategy-call-order.md) for a multi-factor Strategy and
+[Similarity reference values](../../references/similarity-reference-values.md) for similarity decisions.
 
 ## References
 - [Server evidence contract and trust rules](references/evidence-contract.md)

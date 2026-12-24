@@ -173,7 +173,7 @@ ROUTING_MARKERS = {
         "do not retry in a loop",
     ),
     "factor-analysis": ("Do not use for creating", "$factor-mining"),
-    "factor-mining": ("Do not use for the Strategy", "$strategy-building", "$factor-analysis"),
+    "factor-mining": ("Do not use for deep diagnosis", "$factor-analysis"),
     "portfolio-trading-analysis": ("Do not use to create", "$strategy-building", "$portfolio-building"),
     "strategy-analysis": ("Do not use to compose", "$strategy-building"),
     "strategy-building": (
@@ -249,7 +249,6 @@ CANONICAL_TOOL_OWNERS = {
         "get_factor_backtest_chart_data",
         "get_factor_backtest_source",
         "create_factor_chart_download",
-        "create_factor_raw_artifact_download",
         "read_factor_chart_chunk",
         "get_official_factor_window_cards",
         "get_official_factor_chart_data",
@@ -1163,6 +1162,71 @@ def _check_research_notebook(errors: list[str], skill_files: dict[str, Path]) ->
             errors.append(f"{name}: missing research notebook link")
 
 
+# Factor mining and analysis are a complete job. Their files, and every reference they reach, describe
+# that job only and state the period of their evidence instead of naming other periods.
+FACTOR_SKILLS = ("factor-mining", "factor-analysis")
+STRATEGY_SKILLS = ("strategy-building", "strategy-analysis")
+FACTOR_CALL_ORDERS = "references/factor-call-orders.md"
+STRATEGY_CALL_ORDER = "references/strategy-call-order.md"
+FACTOR_JOB_FOREIGN_TEXT = {
+    text: re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(text)}(?![A-Za-z0-9_])", flags)
+    for text, flags in (
+        ("$strategy-building", 0),
+        ("$strategy-analysis", 0),
+        ("list_eligible_strategy_factors", 0),
+        ("OOS", 0),
+        ("out-of-sample", re.IGNORECASE),
+        ("ALL-window", re.IGNORECASE),
+        ("full-sample", re.IGNORECASE),
+        ("internal windows", re.IGNORECASE),
+    )
+}
+MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)#\s]+)")
+
+
+def _reachable_files(skill_names: tuple[str, ...]) -> list[Path]:
+    """The text files of these Skills and every package document they link, at any depth."""
+    pending = [
+        path
+        for name in skill_names
+        for path in sorted((SKILLS_ROOT / name).rglob("*"))
+        if path.suffix in {".md", ".yaml"}
+    ]
+    reached: dict[Path, None] = {}
+    while pending:
+        path = pending.pop()
+        if path in reached:
+            continue
+        reached[path] = None
+        if path.suffix != ".md":
+            continue
+        for target in MARKDOWN_LINK.findall(path.read_text(encoding="utf-8")):
+            linked = (path.parent / target).resolve()
+            if linked.suffix == ".md" and linked.is_file() and linked.is_relative_to(PLUGIN_ROOT):
+                pending.append(linked)
+    return sorted(reached)
+
+
+def _check_job_boundaries(errors: list[str]) -> None:
+    factor_files = _reachable_files(FACTOR_SKILLS)
+    for path in factor_files:
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        for name, pattern in FACTOR_JOB_FOREIGN_TEXT.items():
+            if pattern.search(text):
+                errors.append(
+                    f"{path.relative_to(REPOSITORY_ROOT)}: a Factor Skill reaches this file, "
+                    f"so it cannot contain {name!r}"
+                )
+    for files, own, other, job in (
+        (factor_files, FACTOR_CALL_ORDERS, STRATEGY_CALL_ORDER, "Factor"),
+        (_reachable_files(STRATEGY_SKILLS), STRATEGY_CALL_ORDER, FACTOR_CALL_ORDERS, "Strategy"),
+    ):
+        if PLUGIN_ROOT / own not in files:
+            errors.append(f"{job} Skills: missing link to {own}")
+        if PLUGIN_ROOT / other in files:
+            errors.append(f"{job} Skills: must not reach {other}")
+
+
 def _check_research_workflows(errors: list[str], skill_files: dict[str, Path]) -> None:
     """Keep the executable prompt package's intent, evidence and access boundaries intact."""
     shared = PLUGIN_ROOT / "references/research-workflows.md"
@@ -1180,7 +1244,7 @@ def _check_research_workflows(errors: list[str], skill_files: dict[str, Path]) -
             "Analysis-only is read-only",
             "For design-only requests, stop at the proposed definition",
             "Never silently change supplied",
-            "Historical OOS is still a backtest",
+            "A backtest over any historical period is still a backtest",
             "Shared child research remains in its returned access context",
             "No dedicated guaranteed public projection",
             "local runtime, ZIP, notebook or export",
@@ -1409,7 +1473,7 @@ RUN_FACTOR_VERSION_ACTION_PATHS = (
     SKILLS_ROOT / "factor-mining/SKILL.md",
     SKILLS_ROOT / "factor-mining/references/run-and-result-delivery.md",
     SKILLS_ROOT / "factor-analysis/references/diagnosis-and-experiments.md",
-    PLUGIN_ROOT / "references/research-playbooks.md",
+    PLUGIN_ROOT / "references/factor-call-orders.md",
 )
 
 
@@ -1552,6 +1616,7 @@ def main() -> int:
         _check_runtime_markdown(errors, skills)
         _check_connection_policy(errors, skills)
         _check_research_workflows(errors, skills)
+        _check_job_boundaries(errors)
         _check_research_notebook(errors, skills)
         _check_codex_package(errors)
     except ValueError as exc:

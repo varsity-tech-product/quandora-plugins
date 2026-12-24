@@ -19,6 +19,10 @@ reviewed production WorkBuddy installation/authorization scripts. These are expl
 other plugin-root scripts remain rejected. WorkBuddy component hashes and the bootstrap hash in
 the installation guide must be updated together when their contents change.
 
+`factor-mining` and `factor-analysis`, and every document they link at any depth, describe the Factor
+job only. The check follows those links and fails on the names listed in `FACTOR_JOB_FOREIGN_TEXT`.
+Factor and Strategy call orders live in separate files; each is reached only by its own Skills.
+
 The WorkBuddy guide downloads its bootstrap, and passes the bootstrap the installer source, from
 one named commit instead of `main`. A copy of the guide that a fetch cache kept after a release
 then still runs the scripts its hashes pin. To change a WorkBuddy bootstrap or installer, commit

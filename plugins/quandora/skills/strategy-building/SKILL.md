@@ -24,7 +24,8 @@ For archive waits, stale `sync_failed`, inline `too_large`, or bundle channel li
 follow [Strategy delivery recovery](../../references/strategy-delivery-recovery.md).
 For named objects, follow [Name discovery](../../references/object-discovery.md) to resolve exact identities.
 
-Use [Research playbooks](../../references/research-playbooks.md) for goal-based call orders and similarity decisions.
+Use [Strategy call order](../../references/strategy-call-order.md) for a multi-factor Strategy and
+[Similarity reference values](../../references/similarity-reference-values.md) for similarity decisions.
 
 A Strategy turns existing Factor evidence into one traceable definition: exact FactorRun →
 Factor Card → Strategy admission → ordered `factor_references` → immutable Strategy →

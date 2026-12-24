@@ -1,6 +1,6 @@
 ---
 name: factor-mining
-description: Creates, validates, backtests, continues, retrieves, or summarizes one Quandora Factor and reads owned Factor families or history. Use when the user asks for Factor Mining authoring or reuse. Do not use for the Strategy eligible-factor pool or deep result diagnosis.
+description: Creates, validates, backtests, continues, retrieves, or summarizes one Quandora Factor and reads owned Factor families or history. Use when the user asks for Factor Mining authoring or reuse. Do not use for deep diagnosis of an existing result.
 ---
 
 # Quandora Factor Mining
@@ -17,13 +17,13 @@ This skill owns Factor Mining research creation, caller-owned Factor family/hist
 backtests, and Factor Result Bundle delivery through the authenticated `quandora`
 connection.
 
-Route bare available/eligible/selectable Factor requests to `$strategy-building`; it calls only
-`list_eligible_strategy_factors`. Route deep diagnosis, comparison, or optimization of an existing
-Factor result to `$factor-analysis`; carry its chosen controlled experiment back here for creation
-and submission within the research goal.
+Route deep diagnosis, comparison, or optimization of an existing Factor result to
+`$factor-analysis`; carry its chosen controlled experiment back here for creation and submission
+within the research goal.
 For named objects, follow [Name discovery](../../references/object-discovery.md) to resolve exact identities.
 
-Use [Research playbooks](../../references/research-playbooks.md) for goal-based call orders and similarity decisions.
+Use [Factor call orders](../../references/factor-call-orders.md) for a new direction, an improvement or
+library filing, and for similarity decisions.
 
 ## Tools
 
@@ -67,12 +67,10 @@ Do not load Result Bundle transport rules for a list/history-only request.
 
 ## Route First
 
-- Bare requests for available, eligible, or selectable factors in the Strategy factor pool exit
-  to `$strategy-building` without calling a Factor Mining status or inventory action.
-- Caller-owned Factor Mining families, branches, versions, history, or prior Factor runs remain
-  here.
-- New public-task or custom-factor work remains here.
-- Testing an existing owned Factor at another forward horizon remains here and follows
+- Caller-owned Factor Mining families, branches, versions, history, or prior Factor runs follow
+  [Reuse and History](#reuse-and-history).
+- New public-task or custom-factor work follows [Create and Backtest](#create-and-backtest).
+- Testing an existing owned Factor at another forward horizon follows
   [Test Another Horizon](#test-another-horizon), not authoring.
 
 For a normal creation workflow, call `get_factor_mining_status` once after routing. Do not call it
@@ -80,11 +78,10 @@ for a completed list/history-only request when the relevant read is already avai
 
 ## Reuse and History
 
-Call `list_owned_factor_families` for caller-owned reusable Factor families; it is not the Strategy
-eligible pool. Use a supplied name or keyword as `query` and exact public status, availability, or
-task identity as `filters`; omit them only for a browse request. Show one bounded page and never
-hydrate every row. A failed list is not an empty inventory and does not authorize a history
-fallback.
+Call `list_owned_factor_families` for caller-owned reusable Factor families. Use a supplied name or
+keyword as `query` and exact public status, availability, or task identity as `filters`; omit them
+only for a browse request. Show one bounded page and never hydrate every row. A failed list is not
+an empty inventory and does not authorize a history fallback.
 
 Choose one exact returned `factor_family_id` from the research context and candidates, then call
 `get_factor_family_history` with it. Record the reason in the decision's `research_note`: `hypothesis`
@@ -92,8 +89,8 @@ for a new direction, `change_summary` otherwise. To narrow the `versions` or `ru
 immutable Factor, also pass that row's `factor_id`. Every history row names the Family `factor_family_id`, the immutable
 Factor `factor_id`, and a run `factor_run_id` (equal to its `job_id`).
 Default to `summary`; request only the needed `branches`, `versions`, or `runs` view. Preserve
-opaque IDs and page tokens exactly. Never substitute a job, run, plugin, session, Strategy
-admission, or cached identifier. History is read-only and does not authorize source editing or
+opaque IDs and page tokens exactly. Never substitute a job, run, plugin, session, or cached
+identifier. History is read-only and does not authorize source editing or
 resubmission. A continuation keeps the same query, filters, archive mode, and page size and copies
 the returned opaque page token byte-for-byte.
 
@@ -155,11 +152,10 @@ instead. If it rejects the horizon, report that rejection.
 ## Reversal Requests
 
 QuantAI evaluates every Factor in the direction that made money in-sample, so a reversed Factor's
-card would match the original apart from the sign of IC, and Strategies use that evaluated direction
-automatically; reversal is retired, so never call a reversal command, even one the server still
-lists or the user authorizes. Submit a hand-negated plugin only as a genuinely new idea through the
-ordinary authoring workflow. `get_factor_reversal` with the immutable Factor ID only reads a
-relationship created earlier.
+card would match the original apart from the sign of IC. Reversal is retired, so never call a
+reversal command, even one the server still lists or the user authorizes. Submit a hand-negated
+plugin only as a genuinely new idea through the ordinary authoring workflow. `get_factor_reversal`
+with the immutable Factor ID only reads a relationship created earlier.
 
 ## Continue and Deliver
 
@@ -173,16 +169,18 @@ The canonical completed local output is
 the exact accepted matching `FACTOR_TYPE` literals. For an existing reversed Factor, use the exact
 server-returned Factor type from history; if absent, use the safe returned bundle filename.
 When naming the export, never silently fall back to a generic `factor` slug.
-Never save the Factor ZIP in a Strategy directory.
 
 ## Final Response
 
 State the Factor name, safe run state, safe failure diagnostics if applicable, bundle state, and the
 exact verified local ZIP path when saved. After a terminal run, record a one- or two-sentence
 conclusion on that `factor_run` before answering; the server files it under the version with
-`run_id`. State the run's horizon, and report its nearest Factor and absolute value correlation,
-or the measured empty result or unavailable comparison. For a partial snapshot, state the exact
-omissions and their reasons. If the host cannot write, say that no verified ZIP was saved.
+`run_id`. State the run's horizon and the period its card covers (`cs_window`, or
+`health_check.window` on older cards), and report its nearest Factor and absolute value correlation,
+or the measured empty result or unavailable comparison. The job is complete with that conclusion; a
+proposed next step is a Factor change, another horizon or a new direction. For a partial snapshot,
+state the exact omissions and their reasons. If the host cannot write, say that no verified ZIP was
+saved.
 
 Never expose task IDs in public task lists. Include a job/run handle only when it supports the
 requested continuation, recovery, export, or handoff. Never include tickets, download URLs,
@@ -193,5 +191,5 @@ identifiers exactly.
 
 ## Library Favorites
 
-For Factor/Strategy stars and folder-independent metadata, follow
+For Factor stars and folder-independent metadata, follow
 [Library Favorites](../../references/library-favorites.md).

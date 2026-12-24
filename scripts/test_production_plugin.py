@@ -252,9 +252,43 @@ class ConnectionPolicyTests(unittest.TestCase):
         )
         self.rejected("broken supporting reference")
 
+    def test_factor_skills_and_their_references_stay_with_the_factor_job(self):
+        words = ("$strategy-building", "$strategy-analysis", "`list_eligible_strategy_factors`", "OOS",
+                 "Out-of-sample", "ALL-window", "full-sample", "internal\nwindows")
+        for relative in ("skills/factor-mining/SKILL.md", "skills/factor-analysis/agents/openai.yaml",
+                         "references/similarity-reference-values.md", "references/object-discovery.md"):
+            path = self.plugin / relative
+            original = path.read_text()
+            self.append(path, "\n".join(f"# {word}" for word in words))
+            code, output = self.check()
+            path.write_text(original)
+            self.assertNotEqual(code, 0)
+            for name in ("$strategy-building", "$strategy-analysis", "list_eligible_strategy_factors",
+                         "OOS", "out-of-sample", "ALL-window", "full-sample", "internal windows"):
+                with self.subTest(file=relative, word=name):
+                    self.assertIn(f"{relative}: a Factor Skill reaches this file, "
+                                  f"so it cannot contain {name!r}", output)
+
+    def test_foreign_words_match_whole_words_outside_the_factor_job(self):
+        self.append(self.plugin / "references/factor-call-orders.md", "Choose one Factor; do not loosen it.")
+        self.append(self.plugin / "references/strategy-call-order.md", "Historical OOS is a backtest.")
+        self.sync_codex_package()
+        code, output = self.check()
+        self.assertEqual(code, 0, output)
+
+    def test_call_orders_stay_with_their_job(self):
+        shared = self.plugin / "references/similarity-reference-values.md"
+        original = shared.read_text()
+        for target, job in (("strategy-call-order.md", "Factor"), ("factor-call-orders.md", "Strategy")):
+            with self.subTest(target=target):
+                self.append(shared, f"See [the order]({target}).")
+                self.rejected(f"{job} Skills: must not reach references/{target}")
+                shared.write_text(original)
+
     def test_lost_research_and_forward_boundaries(self):
         cases = (
             ("references/research-workflows.md", "For design-only requests, stop at the proposed definition"),
+            ("references/research-workflows.md", "A backtest over any\nhistorical period is still a backtest"),
             ("references/portfolio-neutrality.md", "Positive constant scaling does not change correlation"),
             ("skills/portfolio-building/references/selection-and-weighting.md", "one-component Portfolio remains valid"),
             ("skills/portfolio-analysis/SKILL.md", "This is read-only backtest diagnosis"),
@@ -562,7 +596,7 @@ class ConnectionPolicyTests(unittest.TestCase):
         self.rejected("WorkBuddy component integrity mismatch: workbuddy-cn-install-windows.js")
 
     def test_run_factor_version_paths_keep_the_unlisted_fallback(self):
-        for relative in ("skills/factor-mining/SKILL.md", "references/research-playbooks.md"):
+        for relative in ("skills/factor-mining/SKILL.md", "references/factor-call-orders.md"):
             with self.subTest(file=relative):
                 path = self.plugin / relative
                 original = path.read_text()

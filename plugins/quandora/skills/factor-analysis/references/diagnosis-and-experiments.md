@@ -94,8 +94,9 @@ task contract, or convert a missing value to zero.
   if the source is responsible.
 - **Style control:** neutralize or stratify one suspected style; expect residual spread if the factor
   has incremental content.
-- **Window stability:** rerun the same definition on a distinct declared window when the product
-  workflow supports it. Do not call the available external-agent evidence OOS.
+- **Period stability:** split the covered period into sub-periods with the returned `daily_returns`
+  and `group_nav` series; expect the spread to keep its sign in most of them if the mechanism is
+  persistent.
 - **Horizon test:** keep the version fixed and propose one run at another `fwd_period`, which
   `$factor-mining` makes with `run_factor_version`. It is a new run of the same version, not an
   improvement; compare it with the version's run at its default horizon and name the horizon as
@@ -110,5 +111,12 @@ tradeoff. Prefer two or three high-information tests over a long optimization li
 - **Reject:** evidence contradicts the mechanism or integrity is unreliable.
 - **Investigate:** important evidence is missing or alternatives remain unresolved.
 - **Revise:** a specific mechanism-level change is justified.
-- **Hand off:** evidence is adequate for a Strategy experiment, not for automatic
-  promotion.
+- **Accept:** identity and evidence integrity are trustworthy, direction and group ordering are
+  interpretable, performance is not concentrated in one isolated date or group, turnover and
+  coverage fit the intended horizon, the major style and liquidity alternatives are named, and the
+  Factor does not repeat an existing one at the same-signal cut in
+  [Similarity reference values](../../../references/similarity-reference-values.md). The research
+  question about this Factor is answered.
+
+Each decision is about the Factor itself: its mechanism, its evidence and what it adds to the
+existing Factors.

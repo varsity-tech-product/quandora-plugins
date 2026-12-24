@@ -13,10 +13,8 @@ file. Pass only `kind` and the exact canonical `id` already selected by the user
 Shared and Community Portfolios are view-only and have no Result Bundle; read them through their
 contextual research tools instead of passing a Share, Publication or shared run ID here.
 
-Factor evidence in the ZIP covers the in-sample window only: the server removes out-of-sample and
-ALL-window factor files before the ZIP reaches an agent, so their absence is expected, not a failed
-download. Strategy and Portfolio results keep their full period. A `partial` bundle lacks some
-artifacts.
+The ZIP's manifest lists its contents. Factor evidence in a ZIP covers the period on its Factor
+Card. A `partial` bundle lacks some artifacts; the manifest names each one with its reason.
 
 Preserve the owning Skill's readiness and bounded metadata observation rules. Only
 `available` or readable `partial` metadata with a returned URL is downloadable. Pending,

@@ -42,7 +42,7 @@ Server admission decides product eligibility; the Factor Card decides the resear
 For the bounded set that passes the standalone screen in section 4, read server-retained pairwise
 evidence; never download raw signals and join them locally. Use `compare_factor_runs` for owned
 pairs and `compare_with_official_factors` for pairs that involve an official Factor, covering
-every pair as in [Research playbooks](../../../references/research-playbooks.md). Check that the
+every pair as in [Strategy call order](../../../references/strategy-call-order.md). Check that the
 returned identities, window and order match the candidates.
 
 Composition decisions use only the `value` statistic: the mean daily cross-sectional Spearman
@@ -66,8 +66,8 @@ Interpret in this order:
 3. Value correlation cannot identify Size, liquidity, momentum, reversal, beta or volatility
    exposure. Those claims need Factor Card or direct server style evidence.
 
-The playbook's reference cuts mark redundancy: at or above the same-signal cut two Factors repeat
-one ranking, and the grouping cut keeps at most one Factor per cluster. Below the distinct cut a
+The [reference cuts](../../../references/similarity-reference-values.md) mark redundancy: at or
+above the same-signal cut two Factors repeat one ranking, and the grouping cut keeps at most one Factor per cluster. Below the distinct cut a
 pair is a candidate for complementarity, not proof of it. Do not invent another universal
 threshold. Report actual values, samples and relative relations, and base each selection on
 agreement across evidence types rather than one coefficient.
@@ -143,10 +143,10 @@ reasons, ordered Factors, the equal-weight recommendation, the Strategy specific
 gaps and a validation plan. A design-only request stops here.
 
 The validation plan preregisters, in the decision's `research_note`, one complete equal-weight
-composition and a small number of controls with explicit hypotheses, such as the core Factor alone
-or the composition without one suspected redundant Factor. A request for one exact Strategy covers
+composition and a small number of controls with explicit hypotheses, such as the composition
+without one suspected redundant Factor. A request for one exact Strategy covers
 only that definition and its Run; preregistered controls run when the user's goal includes
-validating the composition, as in the playbook's multi-factor order. Never iterate over
+validating the composition, as in the Strategy call order. Never iterate over
 compositions, correlation cuts, weights or settings and keep the best in-sample result.
 
 Once execution is authorized, freeze identities, order, weights and settings and continue with the

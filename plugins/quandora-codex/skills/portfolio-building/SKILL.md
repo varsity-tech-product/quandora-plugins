@@ -55,6 +55,7 @@ member choice or asks for a design. Reuse `$strategy-analysis` Strategy Cards an
 [neutrality framework](../../references/portfolio-neutrality.md), required when a member is
 cross-sectional long/short or market neutral; keep missing evidence explicit.
 For design-only requests, return the proposed members and weights without creating or submitting.
+Composition, backtest and sharing are separate intents: do the ones the user asked for.
 For exact supplied members and weights, validate and execute that intent without forcing a full
 selection study. Research uncertainty is not an additional product eligibility gate.
 

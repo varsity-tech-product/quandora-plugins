@@ -82,8 +82,9 @@ establish better return quality, tail behavior, economic independence or future 
   holdings or valuation conventions cannot be aligned. Still report independent observations
   that remain supported.
 
-Do not call same-sample selection and evaluation OOS, or treat a short common window as durable
-proof. Predefine validation when proposing a subsequent experiment.
+`OOS` means a separately declared out-of-sample scope, and `ALL` includes IS; historical `OOS` is
+still a backtest. Do not call same-sample selection and evaluation OOS, or treat a short common
+window as durable proof. Predefine validation when proposing a subsequent experiment.
 
 ## Member marginal value
 
