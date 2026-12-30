@@ -19,7 +19,7 @@ tools. It does not depend on a user-local archive or runtime.
 ## Factor Card
 
 `get_factor_backtest_window_cards` returns the product-safe IS Factor Card. Its embedded Health and rating fields are
-authoritative relayed evidence. Preserve nullable values and recorded thresholds exactly.
+authoritative relayed evidence. Preserve nullable values and failure categories exactly.
 
 `get_official_factor_window_cards` provides the corresponding active-official IS Factor Card under
 the `official_factor_id`; apply the same trust and null-preservation rules.
@@ -40,10 +40,11 @@ same job and section. Preserve point order, integers, finite numbers, and null v
 missing page from PNG pixels, local parquet, or an inferred series.
 
 Card and chart evidence covers the in-sample (IS) period on the Factor Card: `cs_window`, or
-`health_check.window` on older cards. Its `end` is the first day after the period, so an `end` of
-2024-01-01 means data through 2023-12-31. The period is fixed: a new run changes the source or
-`fwd_period`, and its card covers the same period. State it with each conclusion. When asked about
-later dates, say what the result covers and that it does not show how the Factor behaves after that.
+`health_check.window` on older cards. When a card has neither, take the dates from the chart data.
+The card's `end` is the first day after the period, so an `end` of 2024-01-01 means data through
+2023-12-31. The period is fixed: a new run changes the source or `fwd_period`, and its card covers
+the same period. State it with each conclusion. When asked about later dates, say what the result
+covers and that it does not show how the Factor behaves after that.
 
 Chart data returns weekly level curves by default (monthly beyond two years); per-period series stay
 daily. Request `resolution: "daily"` only when a daily detail decides a claim, and

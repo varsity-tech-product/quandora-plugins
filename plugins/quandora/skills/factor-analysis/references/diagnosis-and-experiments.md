@@ -4,9 +4,10 @@ Start with evidence, then explain mechanisms. Avoid reverse-engineering a story 
 
 ## Diagnostic Questions
 
-1. Did the Factor Card Health Check run, and which recorded gates passed or failed?
+1. Did the Factor Card Health Check run, did it pass, and which metrics does it list as failed?
 2. Is the factor's intended applicability consistent with the Health Check coverage basis?
-3. Does `cs_fail_reasons` identify a Health, prediction, stability, or other rating gate?
+3. Which failure categories does `cs_fail_reasons` return: predictive power, signal stability,
+   historical effectiveness, or cross-period stability?
 4. Is the return spread monotonic across groups or concentrated in one tail?
 5. Do both long and short legs contribute, or does one leg carry the result?
 6. Is performance broadly distributed across time or concentrated in a short episode?
@@ -30,10 +31,10 @@ does not establish a causal mechanism.
 
 ### Final F With Strong Sharpe Or Grade Score
 
-A hard gate can fail even when a continuous performance metric is strong. Read the available
-`health_check`, `cs_success`, and `cs_fail_reasons`; list the recorded value, comparator, and
-threshold for each relevant failure. Do not require unavailable internal check fields and do not
-reverse-engineer the failure from the final grade.
+A Factor can fail in one category while another metric is strong. Read the available `health_check`,
+`cs_success`, and `cs_fail_reasons`; name each returned category, then use the card metrics and
+charts to describe that property of the signal and what could improve it. Explain the failure from
+this evidence, not from the grade letter.
 
 ### High Null Ratio Or Low Health Coverage
 
@@ -45,9 +46,9 @@ the recorded Health basis express the same research domain.
 
 ### Health Passed But Final Grade Failed
 
-Data quality passed its recorded contract, but prediction strength, persistence, CS performance, or
-another exposed gate may still have failed. Use `cs_fail_reasons` and present distance from any
-recorded boundary without describing a near-threshold failure as catastrophic.
+The Health Check covers data quality only. Name the categories in `cs_fail_reasons`, then use the
+metrics and charts to show how weak each property is: a flat result, a small effect that points the
+right way, and a loss call for different experiments.
 
 ### Health Missing Or Null
 

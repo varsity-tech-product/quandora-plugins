@@ -26,7 +26,7 @@ Use the configured `quandora` MCP connection; never ask the user to paste secret
 Use this skill for deep diagnosis of an existing factor result, including:
 
 - performance, stability, coverage, turnover, decay, and style interpretation;
-- Factor Card Health Check, rating-gate, missingness, and applicability diagnosis;
+- Factor Card Health Check, failure-category, missingness, and applicability diagnosis;
 - mechanism hypotheses and plausible alternative explanations;
 - prioritized, controlled factor improvement experiments;
 - similarity to the caller's other Factors and the active official Factors, and LibraryFolder grouping.
@@ -56,7 +56,7 @@ repeating approval at the Skill boundary.
 - Report a grade or score only as relayed QuantAI evidence, not as a promotion or research verdict.
 - Do not treat a missing Health Check or `health_check.passed=null` as a pass. Report it as not run
   or unknown evidence, then use the surrounding evidence to narrow the interpretation.
-- Do not infer that a final F means poor Sharpe, IC, or `grade_score`. Trace the actual gate evidence.
+- Do not infer that a final F means poor Sharpe, IC, or `grade_score`; read the failure categories.
 - Do not automatically classify intentional factor NaNs as source-data loss or exempt them from the
   recorded Health Check. Test whether factor applicability and the check basis are aligned.
 - The current Factor Plugin Contract can explain a referenced input, but it is not evidence that a
@@ -155,7 +155,7 @@ Record:
 - the exact public selector: caller-owned `job_id` or `official_factor_id`, plus only the
   additional identities returned by that safe response;
 - terminal job status and the period the evidence covers;
-- Factor Card availability, Health fields, rating fields, and their recorded thresholds;
+- Factor Card availability, Health outcome and values, grade, status, and failure categories;
 - chart readiness and dataset provenance metadata;
 - available chart sections, page coverage, and any missing or unavailable evidence;
 - formula and inert job-linked source only when requested for mechanism diagnosis and returned as
@@ -177,9 +177,9 @@ Read [metric-semantics.md](references/metric-semantics.md) and
 with the Health Check and rating propagation, then evaluate return/risk, cross-sectional behavior,
 drawdown, turnover, persistence, coverage, and plausible confounds within the declared scope.
 
-Compare Health Checks only when windows, universes, missing-value handling, and thresholds match,
-and compare versions only on runs at the same horizon; otherwise state the difference instead of
-ranking them. When Health fails, lower confidence and separate data, design, applicability, and
+Compare Health Checks only when windows, universes, and missing-value handling match, and compare
+versions only on runs at the same horizon; otherwise state the difference instead of ranking them.
+When Health fails, lower confidence and separate data, design, applicability, and
 statistical-basis explanations. Read inert source only when it can distinguish those explanations,
 and attribute a grade outcome to Health only when an authoritative field establishes that propagation.
 
@@ -201,7 +201,7 @@ conclusion in the user's language, also for analysis-only requests. Use this ord
 
 1. exact public factor/run identity, the period covered, and evidence quality;
 2. concise result summary;
-3. Factor Health and rating gates, including missing or unknown Health evidence;
+3. Factor Health, grade and failure categories, including missing or unknown Health evidence;
 4. metric and chart diagnosis;
 5. mechanism interpretation with alternatives;
 6. risks and evidence gaps;
