@@ -60,7 +60,7 @@ reported as derived comparisons, with the sources and units stated.
 | Claim | Required evidence | Available read path | If insufficient |
 | --- | --- | --- | --- |
 | Factor validity and decay | Exact authorized Factor Card, Health and numeric charts | Factor Analysis owner/official reads | Report the covered period and missing sections |
-| Strategy logic and implementation | Frozen specification, factor references, execution window, retained artifacts and six-chart data | Strategy Analysis reads | Limit each claim to its ready artifacts |
+| Strategy logic and implementation | Frozen specification, members, execution window, retained artifacts and six-chart data | Strategy Analysis reads | Limit each claim to its ready artifacts |
 | Portfolio result and member comparison | Exact PortfolioRun, actual source StrategyRuns, aligned windows and canonical metrics/curves | `get_portfolio_backtest`, `get_portfolio_backtest_result`, authorized member research | Report aggregate results independently; no invented same-window comparison |
 | Cross-Strategy prediction/rank correlation | Synchronized predictions on common dates/assets and a declared calculation | No dedicated guaranteed public projection | Report unavailable; individual decile charts are not raw joint predictions |
 | Historical overlap or cross-side conflict | Synchronized signed holdings and normalization for each member | Retained artifacts only when they actually contain the needed history | Do not infer historical holdings from trade lists or current positions |

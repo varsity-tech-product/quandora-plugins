@@ -255,6 +255,7 @@ class ConnectionPolicyTests(unittest.TestCase):
 
     def test_factor_skills_and_their_references_stay_with_the_factor_job(self):
         words = ("$strategy-building", "$strategy-analysis", "`list_eligible_strategy_factors`", "OOS",
+                 "`list_strategy_library_factors`",
                  "Out-of-sample", "ALL-window", "full-sample", "internal\nwindows")
         for relative in ("skills/factor-mining/SKILL.md", "skills/factor-analysis/agents/openai.yaml",
                          "references/similarity-reference-values.md", "references/object-discovery.md"):
@@ -265,10 +266,23 @@ class ConnectionPolicyTests(unittest.TestCase):
             path.write_text(original)
             self.assertNotEqual(code, 0)
             for name in ("$strategy-building", "$strategy-analysis", "list_eligible_strategy_factors",
-                         "OOS", "out-of-sample", "ALL-window", "full-sample", "internal windows"):
+                         "list_strategy_library_factors", "OOS", "out-of-sample", "ALL-window",
+                         "full-sample", "internal windows"):
                 with self.subTest(file=relative, word=name):
                     self.assertIn(f"{relative}: a Factor Skill reaches this file, "
                                   f"so it cannot contain {name!r}", output)
+
+    def test_strategy_skills_name_one_source_of_members(self):
+        for relative in ("skills/strategy-building/SKILL.md", "references/strategy-call-order.md",
+                         "skills/strategy-analysis/references/artifacts-and-metrics.md"):
+            for tool in ("list_eligible_strategy_factors", "get_eligible_strategy_factor"):
+                with self.subTest(file=relative, tool=tool):
+                    path = self.plugin / relative
+                    original = path.read_text()
+                    self.append(path, f"Call `{tool}`.")
+                    self.rejected("a Strategy Skill reaches this file, "
+                                  f"so it cannot contain {tool!r}")
+                    path.write_text(original)
 
     def test_foreign_words_match_whole_words_outside_the_factor_job(self):
         self.append(self.plugin / "references/factor-call-orders.md", "Choose one Factor; do not loosen it.")

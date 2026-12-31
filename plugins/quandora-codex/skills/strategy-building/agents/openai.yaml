@@ -4,7 +4,7 @@ interface:
   icon_small: "./assets/strategy-building.png"
   icon_large: "./assets/strategy-building.png"
   brand_color: "#F28C00"
-  default_prompt: "Use $strategy-building to choose eligible Factors, create one immutable Strategy, and backtest it within my request."
+  default_prompt: "Use $strategy-building to choose strategy library Factors, create one immutable Strategy, and backtest it within my request."
 
 dependencies:
   tools:

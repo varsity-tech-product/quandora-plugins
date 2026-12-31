@@ -17,7 +17,8 @@ Diagnostic grouping is separate from actual portfolio selection:
 `Q1` is the lowest prediction group and `QN` the highest. Chart 1's return spread is
 `(QN - Q1) / 2`. Read actual Strategy Top/Bottom selection from
 `get_strategy` → `strategy.specification.ranking`, using the immutable `strategy_id` of the
-selected Run. Factor composition comes from that Strategy's `factor_references` and
+selected Run. Factor composition comes from that Strategy's `library_factors` or
+`factor_references` and
 `specification.weighting`; chart parameters describe diagnostic groups, not the definition.
 
 ## Chart 1: Prediction Quantiles
@@ -25,6 +26,17 @@ selected Run. Factor composition comes from that Strategy's `factor_references` 
 - Look for ordered separation rather than only an extreme winning group.
 - Compare the high and low tails and identify sign reversals.
 - Small cross sections weaken apparent quantile smoothness.
+- Account for cadence, breadth, and funding before comparing Chart 1 with realized equity:
+  - On multi-day rebalance Strategies (`rebalance_bars > 1`), `cross_section.days` and Chart 1 points
+    appear only on rebalance dates rather than every calendar day.
+  - Chart 1 evaluates diagnostic tail groups (`QN` vs `Q1`, governed by `params.top_pct`, typically
+    10%) on price returns without funding cash flow or portfolio compounding, whereas the Strategy
+    may hold a wider basket (such as Top/Bottom 20%) over multi-day holding periods and collect or
+    pay perpetual funding.
+  - Therefore, a modest or noisy Chart 1 `long_short_cumret` does not contradict a strong realized
+    Strategy equity curve when `rebalance_bars > 1`, selection breadth differs from `top_pct`, or
+    `funding_net_cash_flow` contributes materially to net profit. Always read Chart 1 together with
+    `equity_curve`, `summary.metrics.funding_net_cash_flow`, and `strategy.specification`.
 
 ## Chart 2: Style Long/Short Returns
 
@@ -49,6 +61,11 @@ selected Run. Factor composition comes from that Strategy's `factor_references` 
   `style_beta`. Use the published spread directly and preserve missing values on either side.
   The two views report one measurement. A discrepancy for the same run, window, and style
   should be reported with both values.
+- Inspect `long` and `short` separately alongside `long_short` (`long - short`): a small
+  `long_short` bar can mask symmetric tilts on both legs (e.g., both long and short baskets leaning
+  toward high-liquidity coins), while an asymmetric bar shows which leg drives the net exposure.
+  Cross-check negative `style_funding` exposure against positive `funding_net_cash_flow` in
+  `summary`.
 - "Mean Daily Style Exposure" charts summarize prediction-ranked tails using the
   basket-union-plus-BTC reference universe. Those summaries can differ from the card. If the
   retained evidence leaves the method unclear, report the chart's values with that limitation.
@@ -72,8 +89,11 @@ selected Run. Factor composition comes from that Strategy's `factor_references` 
 
 - Apply the returned or declared Strategy turnover convention; the standard retained projection is
   single-sided `/2`.
-- Relate spikes to exposure changes, rebalance cadence, or regime transitions.
-- Use the retained EMA only as a smoother; do not replace the raw series with it.
+- Take executed daily turnover from `summary.metrics.turnover_pct`,
+  `performance.portfolioStatistics.portfolioTurnover` and the `turnover_curve` artifact. When
+  `rebalance_bars > 1`, Chart 6 follows the rebalance-day signal and its mean can be well above it.
+- On daily-rebalance runs (`rebalance_bars: 1`), relate spikes to exposure changes or regime
+  transitions, and use the retained EMA only as a smoother without replacing the raw series.
 
 ## Retained Numeric Projection
 

@@ -20,7 +20,7 @@ Portfolio research, Simulation management and read-only Live analysis.
 | Quandora Account | Connect, reauthorize, switch accounts, verify the active identity, and report problems to the Quandora team. |
 | Factor Mining | Turn a research hypothesis into a validated Factor and backtest. |
 | Factor Analysis | Diagnose exact Factor evidence and propose controlled improvements. |
-| Strategy Building | Select eligible Factors, create or revise a Strategy, and submit requested backtests. |
+| Strategy Building | Choose Factors from the strategy library, create or revise a Strategy, and submit requested backtests. |
 | Strategy Analysis | Diagnose a Strategy backtest and provide a reusable Strategy logic card. |
 | Portfolio Building | Select complementary Strategies, allocate initial capital, build/backtest, discover, favorite or share a Portfolio. |
 | Portfolio Analysis | Evaluate an existing Portfolio backtest against its actual members and declared baselines. |
@@ -245,7 +245,7 @@ Ask naturally or invoke a Skill explicitly when the host supports Skill commands
 ```text
 /quandora:factor-mining show public factor tasks
 /quandora:factor-analysis analyze my latest factor result
-/quandora:strategy-building list eligible factors matching momentum
+/quandora:strategy-building list the factors available for a strategy
 /quandora:portfolio-building combine these exact Strategies, backtest, and share when requested
 /quandora:portfolio-analysis compare my Portfolio backtest with its actual members
 /quandora:strategy-analysis analyze my latest completed strategy

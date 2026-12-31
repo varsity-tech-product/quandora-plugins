@@ -5,7 +5,7 @@ Apply each artifact's declared schema and window. Missing or null values remain 
 ## Primary Evidence
 
 - `get_strategy_backtest` provides Run state and its exact immutable `strategy_id`.
-- `get_strategy` provides `strategy.specification` and ordered `strategy.factor_references`
+- `get_strategy` provides `strategy.specification` and the ordered members
   for the frozen definition; retained artifacts provide effective execution parameters.
 - `get_strategy_backtest_artifact` with `summary` and `performance` provides headline result metrics.
 - Equity and drawdown curves show path dependence, concentration, and recovery.
@@ -24,34 +24,63 @@ the notes about each of its Runs, which carry `run_id`; use the version-level no
 `run_id` is the analyzed Run. End with `record_research_conclusion` on that `strategy_run`; the
 server files it under the version with `run_id`. Publication evidence has no notebook entry.
 
-## Return And Drawdown
+## Return, Drawdown, Funding, And Fees
 
 - Compare return, Sharpe, Sortino, drawdown, and fees over the same declared period.
-- Rank two Strategy versions only on Runs with the same exchange and window. When they differ,
-  state the difference instead of ranking them.
-- Treat a signed negative drawdown as a loss from peak; name the sign convention when reporting it.
+- Rank two Strategy versions only on Runs with the same exchange, window, and comparable execution
+  rules (`rebalance_bars`, `ranking`, `liquidity`, `weighting`). When any of those differ (such as
+  daily vs multi-day rebalancing, or custom vs equal weights), state every difference explicitly
+  instead of attributing the performance gap to factor selection alone.
+- Note sign and unit conventions across artifacts: `summary.metrics.max_drawdown_pct` (percent) and
+  `performance.portfolioStatistics.drawdown` (fraction) report positive drawdown magnitudes, whereas
+  `drawdown_curve` reports signed negative percentages. Always state the sign and unit.
 - A high return with concentrated time contribution or slow drawdown recovery is less robust than
   an evenly distributed path with the same headline return.
-- Funding cash flow, when present, is signed received-minus-paid and remains separate from total
-  fees. Do not apply it to equity a second time.
+- Compare `funding_net_cash_flow` (in `summary.metrics`) and `total_fees` against net profit
+  (`end_equity - start_equity`):
+  - Funding cash flow is signed received-minus-paid and remains separate from total fees; it is
+    already reflected in net equity, so never add it to equity a second time.
+  - When `funding_net_cash_flow` accounts for a substantial share of net profit, distinguish
+    funding-carry contribution from price-return contribution and cross-check it against
+    `style_funding` exposure in `attribution` / Chart 3.
+  - When `total_fees` consumes a large share of net profit, evaluate whether `rebalance_bars` is too
+    fast for the members' `turnover_bucket`s.
 
 ## Strategy Turnover
 
 - Strategy daily turnover is single-sided: `sum(abs(delta weight)) / 2`.
+- Take actual executed daily turnover from `summary.metrics.turnover_pct` (percent),
+  `performance.portfolioStatistics.portfolioTurnover` (fraction), and the `turnover_curve` artifact.
+  On multi-day rebalance Strategies (`rebalance_bars > 1`), do not rely on Chart 6 alone for
+  executed daily turnover (see [Six-chart diagnostics](six-chart-diagnostics.md)).
 - Factor cross-sectional turnover uses a different convention without `/2`. Name the convention
   before comparing the two.
 - Interpret turnover with rebalance bars, modeled fees, signal persistence, and realized breadth.
 
 ## Composition
 
-- Read selected Factors from `strategy.factor_references` returned by `get_strategy`: each names the
-  Family `factor_family_id`, the immutable Factor `factor_id` and its evidence run `factor_run_id`.
+- Read the members from `strategy.library_factors` returned by `get_strategy`: each names its
+  `library_number` and `direction`. Read their cards with `list_strategy_library_factors` and those
+  `library_numbers`. An earlier definition lists `strategy.factor_references` instead: the Family
+  `factor_family_id`, the immutable Factor `factor_id` and its evidence run `factor_run_id`.
+- For `library_factors` Strategies, member evidence comes from each entry's library card (`grade`,
+  `composite_sharpe`, `style_exposure`, `turnover_bucket`) and `direction`, together with Strategy
+  artifacts, six-chart data, and controlled runs.
 - Read weighting from `strategy.specification.weighting`: `mode: equal` means equal Factor
-  weighting; `mode: custom` uses the returned `weights` in Factor-reference order.
+  weighting; `mode: custom` uses the returned positive `weights` in member order. If the inert
+  `code` artifact is explicitly inspected, a `direction: "reverse"` member appears with a negated
+  weight (e.g., `weight=-0.3 (direction=reverse, weight negated)`); treat that as the executed sign
+  inversion for `direction: "reverse"`, not as a negative weight input.
 - Read actual Top/Bottom selection from `strategy.specification.ranking`, and direction and
   rebalance choices from that same immutable specification. Missing fields stay unknown.
 - Do not expect a Run-level `composition` or `parameters.ranking` wrapper.
-- The factor list alone does not prove each factor's marginal contribution.
+- Library card `composite_sharpe` and Strategy backtest `sharpe` are different measures (different
+  window, execution, fees/funding, rebalance cadence, breadth, and combination); a gap between them
+  is expected, not an error.
+- The factor list and standalone card grades alone do not prove each member's marginal contribution:
+  a higher-grade card can still reduce Strategy Sharpe or raise drawdown when its tilts are
+  redundant, and only a controlled leave-one-out run (`relation: "control"`) establishes whether a
+  member helped or hurt.
 - Do not infer correlations, ablations, or standalone factor quality from Strategy-level returns.
 
 ## Scope Labels

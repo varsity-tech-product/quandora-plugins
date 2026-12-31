@@ -175,12 +175,16 @@ When naming the export, never silently fall back to a generic `factor` slug.
 State the Factor name, safe run state, safe failure diagnostics if applicable, bundle state, and the
 exact verified local ZIP path when saved. After a terminal run, record a one- or two-sentence
 conclusion on that `factor_run` before answering; the server files it under the version with
-`run_id`. State the run's horizon and the period its card covers (`cs_window`, or
-`health_check.window` on older cards), and report its nearest Factor and absolute value correlation,
-or the measured empty result or unavailable comparison. The job is complete with that conclusion; a
-proposed next step is a Factor change, another horizon or a new direction. For a partial snapshot,
-state the exact omissions and their reasons. If the host cannot write, say that no verified ZIP was
-saved.
+`run_id`. Report the run's `fwd_period`, the period its card covers (`cs_window`, or
+`health_check.window` on older cards), the Health outcome, `status` with any failure categories,
+`grade`, `cs_sharpe`, `factor_direction`, turnover (`cs_branch.simulation.turnover`), and its nearest
+Factor and absolute value correlation, or the measured empty result or unavailable comparison. Say
+so when `factor_direction` is `reverse` against the authored thesis. The job is complete with that
+conclusion; a proposed next step is a Factor change, another horizon or a new direction. Choose a
+change from the evidence, such as a longer lookback, outlier damping, cleaner normalization or lower
+turnover; `$factor-analysis` separates tail shape from cost when a positive IC comes with a weak
+return. For a partial snapshot, state the exact omissions and their reasons. If the host cannot
+write, say that no verified ZIP was saved.
 
 Never expose task IDs in public task lists. Include a job/run handle only when it supports the
 requested continuation, recovery, export, or handoff. Never include tickets, download URLs,

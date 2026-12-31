@@ -15,8 +15,7 @@ Analyze one exact cross-sectional Strategy run as a non-submitting research work
 canonical owned run snapshot with retained artifacts and bounded six-chart data, or use the
 authorized Publication projection without assuming that it exposes the same private evidence.
 Distinguish signal from implementation issues, and observed evidence from inference, alternatives,
-and proposed experiments. Mint a
-short-lived artifact download ticket only when the user explicitly requests an export.
+and proposed experiments. Mint a short-lived download ticket only for explicit export requests.
 
 Use only the configured `quandora` MCP connection. Never ask the user to paste secrets.
 
@@ -34,10 +33,9 @@ Use this skill for:
 - controlled Strategy experiment design;
 - Paper readiness assessment without starting or managing Paper Trading.
 
-Use `$strategy-building` to list eligible factors, compose, submit a new Run, retrieve, explicitly
-export a Strategy. Use `$factor-analysis` for one Factor Mining result. Use
-`$portfolio-trading-analysis` only after the user explicitly asks to start, monitor, inspect, or stop Paper
-Trading.
+Use `$strategy-building` to list available factors, compose, submit, retrieve, or export a Strategy;
+`$factor-analysis` for one Factor Mining result; `$portfolio-trading-analysis` only when the user
+explicitly asks to start, monitor, inspect, or stop Paper Trading.
 
 ## Non-Negotiable Safety
 
@@ -64,9 +62,8 @@ Use these primary analysis actions:
 - `get_strategy_backtest_analysis_data`
 - `get_community_strategy_research`, `read_community_research_artifact` for authorized Publication context only.
 
-Read-only discovery uses `list_strategy_families`, `list_strategies`,
-`list_strategy_backtests`, `get_strategy_backtest`, and `get_strategy`. They locate one canonical
-Run; they do not authorize a
+Read-only discovery uses `list_strategy_families`, `list_strategies`, `list_strategy_backtests`,
+`get_strategy_backtest`, and `get_strategy`. They locate one canonical Run and do not authorize a
 continue, rerun, archive, or other Strategy mutation.
 
 For an explicit user-requested artifact export only, use
@@ -98,8 +95,8 @@ hypothesis and targets with `list_research_notes` on its `strategy_version`; not
 ### 2. Read Definition and Execution Evidence
 
 Read `get_strategy_backtest(strategy_run_id=...)` for state and its exact `strategy_id`, then
-`get_strategy(strategy_id=...)` for persisted `specification` and `factor_references`.
-The Run's `product_summary` is a safe summary, not a replacement for retained evidence.
+`get_strategy(strategy_id=...)` for persisted `specification` and `library_factors` (`factor_references`
+in an earlier definition). The Run's `product_summary` does not replace retained evidence.
 Do not assume the Run detail includes legacy composition/parameter wrappers.
 
 Use the definition for factor selection, weighting, ranking, direction, and rebalance choices.
@@ -150,51 +147,53 @@ and exact Portfolio-member diagnosis. Return that card to `$portfolio-building` 
 Read [artifacts-and-metrics.md](references/artifacts-and-metrics.md) and
 [six-chart-diagnostics.md](references/six-chart-diagnostics.md). Evaluate:
 
-- headline return, Sharpe, Sortino, drawdown, win/loss behavior, and fees;
+- headline return, Sharpe, Sortino, drawdown, win/loss, fees, and `funding_net_cash_flow` vs net
+  profit (distinguishing price return from funding carry without double-counting);
 - equity and drawdown shape, time concentration, and recovery;
-- daily turnover using the Strategy single-sided `/2` convention;
+- executed daily turnover from `summary`/`turnover_curve` (single-sided `/2`, not Chart 6 alone on
+  multi-day rebalances);
 - gross and net exposure and whether nominal neutrality held in practice;
-- factor composition and whether explicit weights created concentration;
-- all available chart families: quantile ordering, style long/short returns, basket or
-  prediction-bucket exposure per the chart title, return autocorrelation, style correlation, turnover;
+- factor composition, member `direction` (`positive`/`reverse`), and explicit-weight concentration;
+- available chart families (quantile ordering, style long/short returns, basket or prediction-bucket
+  exposure per title with both `long` and `short` legs, return autocorrelation, style correlation,
+  turnover) read with `rebalance_bars` and breadth;
 - evidence gaps and plausible market, liquidity, size, or implementation alternatives.
 
-If retained lineage suggests a `binance_intraday` availability, normalization, or comparability
-concern, state it as a Factor-level hypothesis and hand exact Factor diagnosis to
-`$factor-analysis`. Do not copy the field registry, shift retained Strategy evidence, or claim the
-current Factor Plugin Contract proves what data was available to the historical run. Current
-`runtime_rules.research_guidance` can identify known normalization, redundancy, or default
-Paper-ready risks, but it remains interpretation support rather than historical execution evidence.
+For `library_factors` Strategies, base member diagnosis on each entry's library card, `direction`,
+Strategy artifacts, six-chart data, and controlled runs. When retained `factor_references` lineage
+suggests a `binance_intraday` availability, normalization, or comparability concern, state it as a
+Factor-level hypothesis and hand exact diagnosis to `$factor-analysis`. Do not copy the field
+registry, shift retained evidence, or claim the current Factor Plugin Contract proves what data was
+available to the historical run; current `runtime_rules.research_guidance` is interpretation support
+only.
 
 For every consequential conclusion, label it **Observed**, **Inference**, **Alternative**, or
 **Experiment**.
 
 ### 6. Keep Portfolio Selection Separate From Diagnostic Buckets
 
-Actual Strategy selection comes from the exact immutable `get_strategy` specification and
-retained execution evidence. Interpret
-the separate adaptive diagnostic grouping only from the returned chart parameters and the rules in
-[six-chart-diagnostics.md](references/six-chart-diagnostics.md). Never relabel diagnostic buckets
-as the actual portfolio selection unless the immutable Strategy specification confirms it.
+Actual Strategy selection comes from the exact immutable `get_strategy` specification and retained
+execution evidence. Interpret the separate adaptive diagnostic grouping only from returned chart
+parameters and [six-chart-diagnostics.md](references/six-chart-diagnostics.md); never relabel
+diagnostic buckets as actual portfolio selection unless the immutable specification confirms it.
 
 ### 7. Propose Controlled Experiments
 
-Prioritize a small number of changes. Each proposal must state the changed variable, motivating
-evidence, expected effect, confirmation metric, and tradeoff. Favor one-variable changes when
-possible. Examples: removing one Factor with the rest equally weighted, ranking breadth, rebalance
-cadence, cost exposure, one suspected style control. Never propose non-equal Factor weights.
+Prioritize a small number of changes, each stating the changed variable, motivating evidence,
+expected effect, confirmation metric, and tradeoff (preferring one-variable changes: removing or
+replacing a member equally weighted, ranking breadth, rebalance cadence, cost exposure, or one
+suspected style control). Never propose non-equal Factor weights.
 
 Do not claim an automatic ablation or correlation matrix: retained evidence does not guarantee
-per-factor correlations or precomputed ablations. Hand the chosen test to `$strategy-building`.
-Choose missing settings from the research context and returned evidence, and record why in its
-`research_note` (`hypothesis` for a new direction, `change_summary` otherwise).
+per-factor correlations or precomputed ablations. Hand the chosen test to `$strategy-building`,
+choosing missing settings from context/evidence and recording why in `research_note`.
 
 ### 8. Assess Paper Readiness Without Paper Mutation
 
-Use [experiments-and-paper-readiness.md](references/experiments-and-paper-readiness.md). State whether
-the evidence supports rejection, further research, a controlled rerun, or consideration for Paper.
-Do not start Paper Trading. For authorized Paper preparation, hand off through
-`$portfolio-building`; after its backtest, use the PB automatic association before any extra start.
+Use [experiments-and-paper-readiness.md](references/experiments-and-paper-readiness.md) to state
+whether evidence supports rejection, further research, a controlled rerun, or Paper consideration.
+Do not start Paper Trading; for authorized Paper preparation, hand off through `$portfolio-building`
+and use PB's automatic association after its backtest before any extra start.
 
 ## Output Contract
 

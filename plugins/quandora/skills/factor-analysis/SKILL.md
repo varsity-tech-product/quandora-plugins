@@ -1,6 +1,6 @@
 ---
 name: factor-analysis
-description: Analyzes existing owned or active-official Quandora Factor results from server evidence. Use when the user asks about pass/fail, Health, ratings, data quality, mechanisms, controlled improvements, similarity to other Factors, or grouping Factors into factor LibraryFolders. Do not use for creating or submitting a factor.
+description: Analyzes existing owned or active-official Quandora Factor results from server evidence. Use when the user asks about pass/fail, Health, ratings, missing values, mechanisms, controlled improvements, similarity to other Factors, or grouping Factors into factor LibraryFolders. Do not use for creating or submitting a factor.
 ---
 
 # Factor Analysis
@@ -57,6 +57,7 @@ repeating approval at the Skill boundary.
 - Do not treat a missing Health Check or `health_check.passed=null` as a pass. Report it as not run
   or unknown evidence, then use the surrounding evidence to narrow the interpretation.
 - Do not infer that a final F means poor Sharpe, IC, or `grade_score`; read the failure categories.
+  Compare `factor_direction` with the authored thesis.
 - Do not automatically classify intentional factor NaNs as source-data loss or exempt them from the
   recorded Health Check. Test whether factor applicability and the check basis are aligned.
 - The current Factor Plugin Contract can explain a referenced input, but it is not evidence that a
@@ -161,9 +162,8 @@ Record:
 - formula and inert job-linked source only when requested for mechanism diagnosis and returned as
   `ready`; otherwise record the official source policy as restricted.
 
-The server response is the evidence object. A Result Bundle is an optional export and is never a
-prerequisite or substitute for these reads. See
-[evidence-contract.md](references/evidence-contract.md).
+The server response is the evidence object; a Result Bundle is an optional export, never a
+prerequisite or substitute for these reads ([evidence-contract.md](references/evidence-contract.md)).
 
 An explicit official export uses `download_result_bundle` with `kind: "official_factor"`: the
 source-free `OFFICIAL_FACTOR_RESULT_BUNDLE` with IS artifacts, no `plugin.py`. Follow
