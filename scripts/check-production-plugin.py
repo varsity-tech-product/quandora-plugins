@@ -115,6 +115,7 @@ PORTFOLIO_SOURCE_EVIDENCE_MARKERS = (
 )
 PORTFOLIO_WINDOW_GUIDANCE_MARKERS = (
     "`2022-01-01` through the last complete UTC month end",
+    "or from `2024-01-01` on `hyperliquid`",
     "frozen at first acceptance",
     "recovery retain that accepted cutoff even when the month changes",
     "Leave dates omitted",

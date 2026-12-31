@@ -10,13 +10,11 @@ standalone analysis capability. Read the complete available block before interpr
 
 - `passed`, `message`, and `failed_metrics` describe the recorded outcome;
 - `metrics` contains the observed values;
-- `thresholds` contains the gates used for that exact result;
-- `window` declares the calculation period;
+- `window`, when present, declares the calculation period;
 - `coverage_basis` identifies the coverage denominator convention.
 
-Apply only the thresholds preserved in the artifact. Do not invent fallback thresholds or recompute
-Health from a projected card. Interpret common metrics only when the artifact declares the
-corresponding field and scope:
+Report the recorded outcome with the observed values, and do not recompute Health from a projected
+card. Interpret common metrics only when the artifact declares the corresponding field and scope:
 
 - `null_ratio`: NaN cells divided by active cells;
 - `zero_ratio`: exact-zero cells divided by active cells;
@@ -31,7 +29,7 @@ an intermediate liquidity or applicability filter can still reduce Health covera
 
 Treat absent Health or `passed=null` as not run or unknown evidence, never as pass. Continue other
 analysis, but state the evidence gap. Compare Health results only when window, active-universe
-definition, missing-value handling, and thresholds match.
+definition, and missing-value handling match.
 
 Do not substitute `coverage_mean` for `health_check.metrics.coverage_ratio`. The former may use a
 different universe denominator or time aggregation. Report both with their exact labels when both
@@ -77,11 +75,14 @@ are present.
 
 - Grade or score is QuantAI-relayed evidence.
 - It is not a promotion decision, research approval, or guarantee of robustness.
-- Keep `grade_score` separate from the final `grade`: a continuous score does not override a hard
-  gate, and a final F does not prove that Sharpe, IC, or `grade_score` was poor.
+- Keep `grade_score` separate from the final `grade`: a final F does not prove that Sharpe, IC, or
+  `grade_score` was poor.
+- `cs_fail_reasons` returns up to four categories: insufficient predictive power, signal stability,
+  historical effectiveness, or cross-period stability. Name them, then explain each one with the
+  card metrics and charts.
 - Trace `health_check` to `cs_success` and `cs_fail_reasons`, then to `status` and `grade`. State that
   Health caused the grade only when an authoritative artifact field, such as `cs_fail_reasons`,
   confirms that propagation.
-- A passed Health Check establishes data-quality eligibility under its recorded contract; it does
-  not guarantee that prediction, stability, or other rating gates passed.
+- A passed Health Check covers data quality only; it says nothing about predictive power or
+  stability.
 - Explain the underlying metrics and evidence gaps instead of treating the grade as the conclusion.

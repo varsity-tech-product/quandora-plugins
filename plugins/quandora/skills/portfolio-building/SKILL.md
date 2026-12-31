@@ -120,7 +120,8 @@ reconciliation with exact returned identities, not a replacement definition or s
 Call `submit_portfolio_backtest` with the immutable `portfolio_id` for the requested backtest or
 rerun. Follow the current schema for any user-selected `exchange`; otherwise preserve the server
 default. Do not add fields absent from that schema. The server fixes each new Portfolio Run to
-`2022-01-01` through the last complete UTC month end, frozen at first acceptance. Retries and
+`2022-01-01` through the last complete UTC month end, or from `2024-01-01` on `hyperliquid`,
+frozen at first acceptance. Retries and
 recovery retain that accepted cutoff even when the month changes. FM reuses matching source
 evidence only when the exact Strategy, window, exchange, execution assumptions and retained result
 coverage match. It prepares only missing components for that standard interval and waits for
