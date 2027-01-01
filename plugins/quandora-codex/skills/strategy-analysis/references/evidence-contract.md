@@ -7,8 +7,8 @@ and bounded six-chart numerical evidence. It does not depend on a user-local arc
 
 - `list_strategy_backtests(strategy_id=...)` discovers a bounded page for an exact immutable Strategy.
 - `get_strategy_backtest(strategy_run_id=...)` establishes Run state and its immutable Strategy.
-  Read `get_strategy(strategy_id=...)` for `strategy.specification` and
-  `strategy.factor_references`; use retained artifacts for effective execution parameters.
+  Read `get_strategy(strategy_id=...)` for `strategy.specification` and its members,
+  `strategy.library_factors` or `strategy.factor_references`; use retained artifacts for effective execution parameters.
 - `get_strategy_backtest_artifact` and `get_strategy_backtest_analysis_data` must remain correlated to the exact selected `strategy_run_id`.
 - Never substitute a downstream run id, Strategy id, Family id, name, local filename, or
   chart identity for the public Strategy run id.

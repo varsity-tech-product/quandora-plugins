@@ -205,7 +205,7 @@ INTRADAY_CONTRACT_MARKERS = {
         "pre-00:02 UTC publication SLA is not proof of historical arrival",
     ),
     "strategy-building": (
-        "Strategy construction consumes exact admitted Factor identities",
+        "Strategy construction consumes library entries by number",
         "86-field semantic registry",
         "apply an additional date shift",
     ),
@@ -265,15 +265,15 @@ CANONICAL_TOOL_OWNERS = {
     "strategy-building": {
         "create_strategy",
         "create_strategy_family",
-        "get_eligible_strategy_factor",
         "get_strategy",
         "get_strategy_backtest",
         "get_strategy_capabilities",
         "get_strategy_family",
-        "list_eligible_strategy_factors",
         "list_strategies",
         "list_strategy_backtests",
         "list_strategy_families",
+        "list_strategy_library_factors",
+        "rank_similar_library_factors",
         "submit_strategy_backtest",
     },
     "strategy-analysis": {
@@ -1175,6 +1175,8 @@ FACTOR_JOB_FOREIGN_TEXT = {
         ("$strategy-building", 0),
         ("$strategy-analysis", 0),
         ("list_eligible_strategy_factors", 0),
+        ("list_strategy_library_factors", 0),
+        ("rank_similar_library_factors", 0),
         ("OOS", 0),
         ("out-of-sample", re.IGNORECASE),
         ("ALL-window", re.IGNORECASE),
@@ -1182,6 +1184,9 @@ FACTOR_JOB_FOREIGN_TEXT = {
         ("internal windows", re.IGNORECASE),
     )
 }
+# A Strategy's members come from the strategy library. A Skill that names the Factor list as well
+# sends the Agent there first, and Factor Mining refuses the Strategy built from it.
+STRATEGY_JOB_FOREIGN_TOOLS = ("list_eligible_strategy_factors", "get_eligible_strategy_factor")
 MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)#\s]+)")
 
 
@@ -1216,6 +1221,14 @@ def _check_job_boundaries(errors: list[str]) -> None:
             if pattern.search(text):
                 errors.append(
                     f"{path.relative_to(REPOSITORY_ROOT)}: a Factor Skill reaches this file, "
+                    f"so it cannot contain {name!r}"
+                )
+    for path in _reachable_files(STRATEGY_SKILLS):
+        text = path.read_text(encoding="utf-8")
+        for name in STRATEGY_JOB_FOREIGN_TOOLS:
+            if name in text:
+                errors.append(
+                    f"{path.relative_to(REPOSITORY_ROOT)}: a Strategy Skill reaches this file, "
                     f"so it cannot contain {name!r}"
                 )
     for files, own, other, job in (

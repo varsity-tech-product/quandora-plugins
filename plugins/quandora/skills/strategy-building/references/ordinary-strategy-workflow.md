@@ -2,14 +2,20 @@
 
 ## Select Factors
 
-A bare available-factor request calls only `list_eligible_strategy_factors` with a bounded page.
-Use `query` and `filters` only as accepted by this eligible-factor tool. Preserve every selection
-constraint and copy `next_page_token` byte-for-byte on requested continuation.
+A Strategy's members come from the strategy Factor library. A bare available-factor request calls
+only `list_strategy_library_factors` with a bounded page. Use `library_numbers`, `grades` and `sort`
+as the live schema accepts them, and copy `next_page_token` byte-for-byte on requested continuation.
 
-Before selecting members for a multi-factor Strategy, follow the grouping and pairwise-comparison
-order in [Strategy call order](../../../references/strategy-call-order.md) and the evidence and
-decision rules in [Factor selection and signal weighting](factor-selection-and-weighting.md).
-Preserve exact supplied Factors; report their redundancy instead of silently substituting members.
+Each entry is one `library_number` with its card: `grade`, `composite_sharpe`, `style_exposure`
+(eight styles, each `long`, `short` and `long_short`) and `turnover_bucket` from 0 (lowest) to 10
+(highest). Grade F or a low composite Sharpe does not block an entry; do not derive another
+eligibility rule from metrics. Null values stay unknown.
+
+Before selecting members for a multi-factor Strategy, follow
+[Strategy call order](../../../references/strategy-call-order.md) and the decision rules in
+[Factor selection and signal weighting](factor-selection-and-weighting.md). Preserve the exact
+numbers a user supplies; report shared tilts instead of silently substituting members. A supplied
+number the list does not return cannot be used: say so and let the user choose from the list.
 
 For composition, read `get_strategy_capabilities` when needed to establish supported choices.
 The current tool input schema is the sole request boundary; `caller_supplied_fields` describes
@@ -17,55 +23,38 @@ caller choices when returned. Do not copy server-managed values into proposed in
 add any field absent from the live submit schema. Do not ask for confirmation of server-managed
 fields; explain the effective research period from server evidence when relevant.
 
-Resolve exact Factors through `list_eligible_strategy_factors`; use `get_eligible_strategy_factor`
-for eligible detail with the row's `eligible_factor_id`. Use `include_eligible_factor_ids` for
-supplied exact selectors and preserve `unresolved_eligible_factor_ids` as unresolved; do not replace
-them with similarly named Factors.
-Included rows can carry `strategy_use.status=needs_optimization`. Report the exact Factor and
-returned `reasonCode`, `phase`, `runtimeError`, and `observedAt`; preserve nullable support and
-admission evidence, and do not select that row or retry detail to override its state. Continue
-Factor repair only within the user's authorized scope through `$factor-mining`.
-Source and eligibility come from returned data. Grade F or a negative grade score remains
-selectable when returned as eligible; do not derive another eligibility rule from metrics.
-Copy each selected row's exact `admission.factor_family_id`, `admission.factor_id` (the immutable
-Factor) and `admission.factor_run_id` into `factor_references`. These are the current Factor input
-field names; do not infer them from a display name or the row's `eligible_factor_id`.
-
-Sharing or Publication visibility does not establish Strategy eligibility. Resolve a requested
-shared Factor through the eligible-factor tools above and select it only when the server returns
-an eligible admission record. If it is absent or ineligible, report that limitation; do not copy
-source, infer eligibility from a Publication child ID, or switch to an internal endpoint.
-
-A newly authored Factor must go through `$factor-mining` validation, backtest, and admission.
-Never reconstruct a retired import action or treat a local plugin as an eligible Factor.
+The library has its own numbers and update schedule. When a user names a Factor and asks to use it, or
+asks why it is not listed, answer that the current list is what a Strategy can use, show the entries
+that fit the stated goal and continue with them. The same answer covers a Factor submitted earlier in
+the conversation. Authoring a new Factor belongs to `$factor-mining`.
 
 ## Create the Definition
 
 Choose a nonblank user-facing name from the user's name or the selected Factor theme and task.
 Build one `specification` with `strategy_kind: "cs"`, required `ranking`, and optional
-`strategy_type` and `rebalance_bars` chosen from the selected Factor Cards or the user's request.
+`strategy_type` and `rebalance_bars` chosen from the selected library cards or the user's request.
 Send `liquidity` only when the user asks for a tier; omission means `low`. Tiers by 30-day average
 daily volume (excluding today), in USD: `low` > 10M, `medium` > 50M, `high` > 100M; updated daily.
 Omit `weighting` for every AI-designed or recommended Strategy; the server derives equal Factor
 weights. Send `weighting.mode: "custom"` only with weights the user explicitly supplied: finite
 positive `weighting.weights` totaling exactly 1, aligned in order with the exact selected
-`factor_references`. Label that definition user-specified and report the equal-weight version of
+`library_factors`. Label that definition user-specified and report the equal-weight version of
 the same Factors beside it.
 Never send `portfolio_optimizer`, including null.
 
-For a new Family, call `create_strategy_family` with `name`, `specification`, `factor_references`,
+For a new Family, call `create_strategy_family` with `name`, `specification`, `library_factors`,
 and a `new_direction` `research_note`. The response contains `strategy_family.strategy_family_id`
 and the first immutable `strategy.strategy_id`. They are different resources; creation does not
 itself imply a Run exists. Preserve the complete returned Strategy definition.
 Minimal arguments; omit unrequested optional fields and never send null:
 
 ```json
-{"name":"…","specification":{"strategy_kind":"cs","ranking":{"mode":"percent","value":20}},"factor_references":[{"factor_family_id":"…","factor_id":"…","factor_run_id":"…"}],"research_note":{"relation":"new_direction","hypothesis":"…","references":[{"type":"factor_run","id":"…"}]}}
+{"name":"…","specification":{"strategy_kind":"cs","ranking":{"mode":"percent","value":20}},"library_factors":[{"library_number":"…"},{"library_number":"…","direction":"reverse"}],"research_note":{"relation":"new_direction","hypothesis":"…","references":[]}}
 ```
 
 For an existing Family and a changed definition, read the exact base with `get_strategy`, then
 call `create_strategy` with `strategy_family_id`, `base_strategy_id`, the complete new
-`specification`, `factor_references`, and an `improvement` or `control` `research_note`. The base
+`specification`, `library_factors`, and an `improvement` or `control` `research_note`. The base
 remains unchanged.
 
 ## Submit and Observe

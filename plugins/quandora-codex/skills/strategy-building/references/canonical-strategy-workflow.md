@@ -4,19 +4,21 @@ The only hierarchy is StrategyFamily → immutable Strategy → StrategyRun. Use
 `strategy_family_id`, `strategy_id`, and `strategy_run_id` only for its matching resource.
 
 Read an existing definition with `get_strategy(strategy_id=...)`. Its persisted `specification`
-and ordered `factor_references` establish the base. Do not reconstruct them from names, a latest
+and ordered members establish the base: `library_factors` with `library_number` and `direction`, or
+`factor_references` in an earlier definition. Do not reconstruct them from names, a latest
 Run, or missing metadata. An incomplete historical definition stays readable; do not invent
 missing Factor lineage for a new execution.
 
 For a changed specification, call `create_strategy` with the exact `strategy_family_id`,
-`base_strategy_id`, complete non-optimizer specification, exact admitted Factor references, and a
-`research_note` explaining the change. Each base reference keeps its `factor_family_id`, `factor_id`
-(the immutable Factor) and `factor_run_id`; copy those three, never a display name.
+`base_strategy_id`, complete non-optimizer specification, the complete ordered `library_factors`,
+and a `research_note` explaining the change. Kept members keep their `library_number` and
+`direction`. A changed version of an earlier definition with `factor_references` chooses all its
+members from the current library list.
 This creates a new immutable Strategy in that Family. It never edits the base or previous Runs.
-These changes always need a new Strategy: adding, removing or replacing a Factor or changing its
-Factor run; changing Factor order or signal weights; changing ranking, direction, strategy type,
-rebalance or another frozen field. Copy the complete base and change only the authorized part. A
-new Factor run must pass current Strategy admission again. After a removal the remaining Factors
+These changes always need a new Strategy: adding, removing or replacing a member or its direction;
+changing member order or signal weights; changing ranking, strategy type,
+rebalance or another frozen field. Copy the complete base and change only the authorized part.
+After a removal the remaining Factors
 stay equally weighted unless the user supplied weights.
 A plain rerun uses `submit_strategy_backtest` on the existing Strategy with a fresh
 `client_request_id` and any explicitly requested dates allowed by the live schema. Omitted dates

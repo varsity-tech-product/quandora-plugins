@@ -6,114 +6,111 @@ without redoing the candidate study.
 
 ## 1. Fix the goal and candidate scope
 
-Write the goal as a testable question, such as adding an independent predictive source, improving
-ranking stability, or reducing concentration in data, style, liquidity or failure state.
+Write the goal as a testable question, such as adding an independent return source, improving
+year-by-year stability, or reducing concentration in style, liquidity or turnover.
 
-- User-specified Factors: evaluate only those; never substitute silently.
-- Delegated selection: build a bounded candidate set from `list_eligible_strategy_factors` and
+- User-specified entries: evaluate only those; never substitute silently.
+- Delegated selection: build a bounded candidate set from `list_strategy_library_factors` and
   disclose the scope actually inspected.
-- Do not walk the whole inventory, pick the best single backtest score, or claim a global optimum.
+- Do not walk every combination, pick the best single backtest score, or claim a global optimum.
 
-Bind every candidate to the exact admission record returned for it: `admission.factor_family_id`,
-`admission.factor_id` and `admission.factor_run_id`. An official row also keeps its
-`official_factor_id` for similarity reads.
+A candidate is one `library_number` with the `direction` it is used in.
 
-## 2. Reuse Factor Cards
+## 2. Read the library card
 
-Read or reuse, through `$factor-analysis`, the Factor Card that matches each exact identity, run
-and window. Record at least:
-
-- identity, source, status, window and data cutoff;
-- mechanism, inputs and their timing, direction, prediction horizon and applicable states;
-- Health, rating, coverage, missingness and applicability;
-- quantile and IC evidence, decay, stability, turnover and implementation cost;
-- style, liquidity, crowding, redundancy, failure conditions and evidence gaps.
-
-Compare only metrics with compatible conventions. Missing values, `null` and a Health check that
-did not run stay unknown, never zero or passed. A style, causal mechanism or failure state the
-card did not measure directly is an Inference, not an observed fact.
-
-Do not change a formula, switch runs, change the window or create a Factor to improve a candidate.
-Route improvement ideas to `$factor-mining`; they are not part of this composition.
-Server admission decides product eligibility; the Factor Card decides the research case.
-
-## 3. Measure Factor value correlation
-
-For the bounded set that passes the standalone screen in section 4, read server-retained pairwise
-evidence; never download raw signals and join them locally. Use `compare_factor_runs` for owned
-pairs and `compare_with_official_factors` for pairs that involve an official Factor, covering
-every pair as in [Strategy call order](../../../references/strategy-call-order.md). Check that the
-returned identities, window and order match the candidates.
-
-Composition decisions use only the `value` statistic: the mean daily cross-sectional Spearman
-correlation of the two Factor values. The same response carries `ic_curve` and `long_short`; do not
-use them to select, exclude or call Factors complementary in this workflow.
-
-For each pair keep the `value` mean and std, its `days` and `mean_common_symbols`, and its status.
-These show whether two signals keep ranking the same symbols alike. With exactly one explicit
-target, `monthly` adds a 24-month IS breakdown: check that sign and magnitude are stable. A low
-full-window value with a few strongly aligned months is not stable complementarity.
-`insufficient_overlap`, `source_unavailable`, `run_not_completed`, incomparable windows or a small
-sample are evidence gaps, never zero correlation. All statistics cover the IS window only.
-
-Interpret in this order:
-
-1. Align each Factor's predicted direction and horizon from its card first. A high absolute value
-   usually means redundant ranking. A strongly negative value can be a reversed duplicate, a
-   conflicting mechanism or an opposite exposure; it is not automatically useful diversification.
-2. Strong complementary evidence needs a low value correlation together with a different
-   mechanism, data, style and failure state.
-3. Value correlation cannot identify Size, liquidity, momentum, reversal, beta or volatility
-   exposure. Those claims need Factor Card or direct server style evidence.
-
-The [reference cuts](../../../references/similarity-reference-values.md) mark redundancy: at or
-above the same-signal cut two Factors repeat one ranking, and the grouping cut keeps at most one Factor per cluster. Below the distinct cut a
-pair is a candidate for complementarity, not proof of it. Do not invent another universal
-threshold. Report actual values, samples and relative relations, and base each selection on
-agreement across evidence types rather than one coefficient.
-
-## 4. Build the composition from Factor Cards
-
-First decide whether each candidate is valid on its own: its mechanism matches what it predicts,
-its direction is explainable, important Health or coverage issues are explained, and quantile, IC,
-decay or other evidence supports it. Mark thin evidence unverified; a low-correlation story alone
-does not earn a place.
-
-Then start from a core Factor and fill a marginal-contribution table for each candidate:
-
-| Layer | Factor Card or pair evidence | Composition question |
+| Field | What it says | Composition question |
 | --- | --- | --- |
-| Data quality and applicability | Health, coverage, missingness pattern, valid cross-section | Does it shrink or change the effective universe together with the others? |
-| Mechanism and target | Mechanism, input timing, direction, horizon | Does it add an explainable new predictive source? |
-| Prediction quality | Quantile monotonicity, IC, long and short legs, tail concentration | Does it shore up the core's weak side instead of repeating the same return leg? |
-| Signal complementarity | Factor value cross-sectional Spearman | Do the rankings repeat? |
-| Time behavior | Decay, lag-1 autocorrelation, stability, applicable states | Does the signal stay useful under one rebalance setting? |
-| Style and implementation | Size, liquidity, momentum or reversal, beta, volatility, turnover, cost | Does it reduce exposure or implementation concentration? |
-| Failure and path | Sub-windows, abnormal periods, drawdown, failure conditions | Would the Factors fail in the same regime? |
+| `grade`, `composite_sharpe` | How the entry did on its own | Is it strong enough to be the core, or does it fill a gap? |
+| `style_exposure` | Exposure of `long`, `short`, and `long_short` (`long - short`) across eight styles: size, liquidity, volatility, momentum, reversal, volume momentum, funding, and BTC beta | Which tilt does each leg bring, and which chosen entry already brings it? |
+| `turnover_bucket` | Turnover band, 0 lowest to 10 highest | Can one `rebalance_bars` carry all chosen entries at a reasonable cost? |
 
-Build as core Factor → core gap → supplementary Factor. Each added Factor must bring a new
-predictive source or risk function; stop when additions bring only repeated exposure and cost.
-Different names or Families do not prove independence, and single-Factor marginal charts do not
-replace pairwise correlation.
+Read `long` and `short` legs individually alongside `long_short`:
+
+- `short` preserves its raw sign: a positive `short` value means the short basket scores above the
+  market average on that style.
+- A near-zero `long_short` spread does not mean style neutrality when both legs tilt the same way
+  (for example, both long and short baskets concentrating in high-liquidity coins).
+- A large negative `long_short` exposure on `size` or `liquidity` can come from shorting mega-caps
+  (`short` strongly positive) rather than longing small-caps (`long` strongly negative), which
+  carries very different crowding and risk behavior.
+
+Missing or `null` values stay unknown, never zero. The card names no mechanism, inputs or horizon;
+a mechanism read from style exposure is an Inference. Card statistics describe the entry alone and a
+Strategy backtest has its own costs, breadth, funding, and rebalance, so card `composite_sharpe` and
+Strategy `sharpe` are not the same measure and need not agree. Grade `F` or low `composite_sharpe`
+entries appear in the library and are selectable, but adding a weak entry purely to offset a tilt
+often degrades net performance unless a control run proves positive marginal value.
+
+## 3. Compare entries
+
+`rank_similar_library_factors` takes one `library_number` and returns up to ten of the other entries
+at each end, in order: `most_similar`, closest first, and `least_similar`, furthest first. Ask it for
+the core entry, and for each entry you then add. The question decides `order_by`:
+
+| `order_by` | Compares | Use it to ask |
+| --- | --- | --- |
+| `long_short` (default) | Long-short returns on the side each card describes | Do the two earn and lose on the same days? |
+| `value_abs` | Factor values, in either direction | Do they rank the coins the same way? |
+| `ic_abs` | Rank IC over time, in either direction | Do they predict well at the same times? |
+
+- The order is the whole result. It says which entry is closest among the ones in this library; the
+  closest one can still be quite different when the library is small or varied.
+- An entry in neither list lies between the two ends or has no stored comparison. Both lists are
+  empty when nothing can be compared yet.
+- `long_short` assumes the default `positive` direction. Using one of the two entries in `reverse`
+  turns the relation around: its most similar entries become the ones that offset it.
+- The lists narrow the candidates; the cards and a control run decide. An entry high in
+  `least_similar` still needs a return of its own.
+
+Then compare **all eight style dimensions** across the chosen entries — both `long_short` and the
+individual `long` and `short` legs, with sign. Do not stop at `size` and `liquidity` alone:
+
+- Entries that match closely across all eight dimensions (and both legs) hold largely overlapping
+  baskets and concentrate the Strategy.
+- Watch for extreme single-style tilts (large magnitudes on dimensions such as `momentum`,
+  `size`, `liquidity`, or `volatility`), which tie performance heavily to one style regime.
+- Two entries with very similar `size` and `liquidity` exposures can still differ meaningfully on
+  secondary dimensions such as `volatility`, `momentum`, `funding`, or `beta_btc`, where one entry
+  offsets the core entry's tilt.
+- A place in the lists and a style difference are both reasons to try a combination; a leave-one-out
+  control run is the evidence for it.
+- Card `style_exposure` describes the entry in its default `positive` direction. Setting
+  `direction: "reverse"` swaps the entry's long and short sides (negating its `long_short` style
+  tilt) and bets against its standalone card signal; use `reverse` only with an explicit thesis
+  (such as testing a residual spread between two closely tilted entries) and verify with a control
+  run that it improves rather than drags down the Strategy.
+
+## 4. Build the composition
+
+Build as core entry → core gap → supplementary entry. Start from the entry that best serves the goal
+and name its weak side: a dominant tilt, high turnover, or the period where its Strategy lost. Each
+added entry must bring a different tilt or a lower cost; stop when additions bring only repeated
+exposure and cost.
 
 Decision rules:
 
-- Exclude first: failed admission, an unexplained critical Health or coverage problem, an
-  unexplainable direction or insufficient evidence. Low correlation cannot rescue an invalid Factor.
-- A candidate fills at least one declared gap without adding a worse data, style, liquidity,
-  turnover or failure concentration.
-- Among highly redundant candidates keep the one with better evidence quality, stability and
-  implementation; do not keep both to raise the count.
-- Horizons may differ, but one predeclared `rebalance_bars` must reasonably carry them. A signal
-  that has clearly decayed before the rebalance does not belong in that Strategy.
-- Do not collapse the card into an undefined total score. Keep per-layer evidence and marginal
-  reasons so that selections, exclusions and evidence gaps stay auditable.
+- Among entries that are nearly identical across all eight style dimensions (and both legs) and near
+  the top of each other's `most_similar`, keep the one with the better card; do not keep duplicates
+  just to raise the count.
+- When two candidates share primary tilts (such as `size` and `liquidity`) but differ on secondary
+  dimensions (such as `volatility`, `momentum`, or `beta_btc`), a higher card `grade` or
+  `composite_sharpe` does not guarantee higher marginal value in the combined Strategy; keep the
+  entry whose leave-one-out control run actually improves the Strategy.
+- An opposite tilt helps only when the entry also has a return of its own. A weak entry added only as
+  a hedge can lower the result; keep it only when a control run shows it helps.
+- Match `rebalance_bars` to the selected entries' `turnover_bucket`s (0 lowest to 10 highest):
+  lower-bucket, slower-moving entries generally fit multi-day rebalancing because unnecessary daily
+  rebalancing inflates turnover and fee drag, whereas higher-bucket, faster-moving entries can decay
+  if rebalanced too slowly. Note the cadence tradeoff whenever slow and fast entries are mixed under
+  one `rebalance_bars`.
+- `reverse` is for an entry whose opposite sign is the thesis; state the reason and test it with a
+  control.
+- Do not collapse the card into an undefined total score. Keep the reason for each selection and
+  exclusion so that the choice stays auditable.
 
-Freeze the specification from the selected cards: `ranking` from quantile monotonicity, effective
-cross-section and tail concentration; `strategy_type` from the direction and stability of the long
-and short legs; `rebalance_bars` from horizon, decay, autocorrelation, turnover and cost. Set other
-specification fields only when the live schema supports them, never by enumerating settings and
-picking the best backtest curve.
+Freeze the specification from the goal and the cards: `ranking` for breadth, `strategy_type` for the
+direction, `rebalance_bars` for turnover and cost. Set other specification fields only when the live
+schema supports them, never by enumerating settings and picking the best backtest curve.
 
 ## 5. Freeze weights and specification
 
@@ -125,29 +122,27 @@ Factor weights are signal weights, not asset weights or Portfolio capital weight
   user-specified, never an AI recommendation, and show the equal-weight version of the same
   Factors beside them.
 - User `weighting.weights` are finite positive numbers that sum exactly to 1, one per entry of the
-  ordered `factor_references`.
+  ordered `library_factors`.
 
 Equal weights do not mean equal risk contribution. If equal weights concentrate mechanism, style,
-liquidity or implementation risk too much, remove or replace the Factor without marginal value
+liquidity or implementation risk too much, remove or replace the entry without marginal value
 and weight the rest equally. If that is still unacceptable, conclude that the candidate set does
 not make a Strategy. Never optimize weights to hide concentration or redundant Factors.
 
-A Factor's name does not decide its direction; the Strategy applies the direction QuantAI
-evaluated. Never enumerate parameters or compositions and keep the best in-sample curve.
+Never enumerate parameters or compositions and keep the best in-sample curve.
 
 ## 6. Output and handoff
 
-A design states the goal, candidate scope, Factor Cards, the pairwise value-correlation table with
-common samples and statuses, the core gap, marginal contributions, selection and exclusion
-reasons, ordered Factors, the equal-weight recommendation, the Strategy specification, evidence
+A design states the goal, candidate scope, library cards, the similarity and style comparison, the
+core gap, selection and exclusion reasons, ordered entries, the equal-weight recommendation, the Strategy specification, evidence
 gaps and a validation plan. A design-only request stops here.
 
 The validation plan preregisters, in the decision's `research_note`, one complete equal-weight
 composition and a small number of controls with explicit hypotheses, such as the composition
-without one suspected redundant Factor. A request for one exact Strategy covers
+without one suspected redundant entry. A request for one exact Strategy covers
 only that definition and its Run; preregistered controls run when the user's goal includes
 validating the composition, as in the Strategy call order. Never iterate over
-compositions, correlation cuts, weights or settings and keep the best in-sample result.
+compositions, weights or settings and keep the best in-sample result.
 
 Once execution is authorized, freeze identities, order, weights and settings and continue with the
 [Canonical Strategy Workflow](ordinary-strategy-workflow.md). After the backtest, hand the exact

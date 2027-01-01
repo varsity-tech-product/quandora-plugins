@@ -29,12 +29,51 @@ does not establish a causal mechanism.
 
 ## Health And Rating Patterns
 
-### Final F With Strong Sharpe Or Grade Score
+### A Failed Category With Strong Headline Metrics
 
 A Factor can fail in one category while another metric is strong. Read the available `health_check`,
-`cs_success`, and `cs_fail_reasons`; name each returned category, then use the card metrics and
-charts to describe that property of the signal and what could improve it. Explain the failure from
-this evidence, not from the grade letter.
+`cs_success`, and `cs_fail_reasons`; name each returned category, then describe that property from
+this Factor's own metrics and charts and say what could improve it. Explain the failure from this
+evidence, not from the grade letter.
+
+### Passed With A Low Grade
+
+`status: "pass"` and a low `grade` can appear together. Inspect `g1..g5`, `long_average` against
+`long_short`, and `simulation_daily_pnl` to see whether one leg holds back the spread or the signal
+separates the coins too little, then choose between a targeted revision and rejection.
+
+### Weak Prediction At The Tested Horizon
+
+Read `profile.ic_decay_lag` and `profile.factor_autocorr` across lags before leaving the idea. When
+IC is weak at the tested `fwd_period` but clearly stronger at another lag, propose a horizon test.
+When IC is weak across lags and the group spread is flat, revise the mechanism or reject it;
+smoothing adds little there.
+
+### Positive IC With A Weak Return
+
+Rank correlation covers all coins, while the return comes from the tails after cost. Use `group_nav`
+and `simulation_daily_pnl` (`gross_r`, `turnover`, `cost`, `net_r`) to separate two cases:
+
+- **Tail shape:** `g5` ahead of `g1`, or a U-shaped profile, gives a weak `gross_r` even while the
+  overall rank correlation is positive. Smoothing does not repair inverted tails; revise how the
+  signal treats extremes.
+- **Turnover cost:** `gross_r` is positive and the groups are ordered, but `cost` uses it up. Test
+  smoothing, a longer lookback or a longer horizon.
+
+### Positive Sharpe With Weak IC, Unordered Groups, Or A Reversed Direction
+
+Check `ic`, `rank_ic`, `ic_significance`, `ic_win_rate`, the order of `g1..g5`, and how the return is
+spread over time. A positive `cs_sharpe` with IC near zero, unordered groups or one isolated jump
+points to a single episode rather than a lasting ordering. When `factor_direction` is `reverse`, say
+whether the opposite sign fits the intended mechanism; if it does not, the result contradicts the
+thesis.
+
+### Unstable Signal Or Uneven Periods
+
+Inspect turnover, `profile.factor_autocorr`, tail concentration in `group_nav`, and whether the
+formula reacts sharply to noisy daily values. Split the covered period into sub-periods to see where
+the spread holds and where it fades. Hypotheses to test include a longer lookback, log or rank
+damping of outliers, cleaner normalization and lower turnover.
 
 ### High Null Ratio Or Low Health Coverage
 
@@ -46,9 +85,9 @@ the recorded Health basis express the same research domain.
 
 ### Health Passed But Final Grade Failed
 
-The Health Check covers data quality only. Name the categories in `cs_fail_reasons`, then use the
-metrics and charts to show how weak each property is: a flat result, a small effect that points the
-right way, and a loss call for different experiments.
+The Health Check covers the completeness of the Factor's own values only. Name the categories in
+`cs_fail_reasons`, then use the metrics and charts to show how weak each property is: a flat result,
+a small effect that points the right way, and a loss call for different experiments.
 
 ### Health Missing Or Null
 
@@ -112,12 +151,16 @@ tradeoff. Prefer two or three high-information tests over a long optimization li
 - **Reject:** evidence contradicts the mechanism or integrity is unreliable.
 - **Investigate:** important evidence is missing or alternatives remain unresolved.
 - **Revise:** a specific mechanism-level change is justified.
-- **Accept:** identity and evidence integrity are trustworthy, direction and group ordering are
-  interpretable, performance is not concentrated in one isolated date or group, turnover and
-  coverage fit the intended horizon, the major style and liquidity alternatives are named, and the
-  Factor does not repeat an existing one at the same-signal cut in
+- **Accept:** identity and evidence integrity are trustworthy, `factor_direction` fits the mechanism,
+  group ordering and the balance of the two legs are interpretable, performance is not concentrated
+  in one isolated date or group, turnover and coverage fit the intended horizon, the major style and
+  liquidity alternatives are named, and the Factor does not repeat an existing one at the
+  same-signal cut in
   [Similarity reference values](../../../references/similarity-reference-values.md). The research
   question about this Factor is answered.
+
+State the returned `status`, failure categories and `grade` next to the decision, and how the
+evidence explains them.
 
 Each decision is about the Factor itself: its mechanism, its evidence and what it adds to the
 existing Factors.

@@ -10,7 +10,7 @@ Use it for production research and Simulation workflows. Real Live evidence is r
 | `account-connection` | Explicit login, reauthorization, account switching, current identity and problem reports to the Quandora team | Research and Trading operations |
 | `factor-mining` | Hypothesis, Factor source/validation, authorized backtests, history and export | Deep Factor diagnosis |
 | `factor-analysis` | Existing Factor evidence, validity and controlled experiment design | Authoring and submission |
-| `strategy-building` | Eligible Factors, immutable Strategy definitions and requested backtests | Deep diagnosis and multi-Strategy composition |
+| `strategy-building` | Strategy library Factors, immutable Strategy definitions and requested backtests | Deep diagnosis and multi-Strategy composition |
 | `strategy-analysis` | Existing Strategy results and reusable logic cards | Definition changes and backtest submission |
 | `portfolio-building` | Candidate selection, initial capital weights, immutable Portfolios, backtests, discovery/favorites and sharing | Deep Portfolio diagnosis and Trading management |
 | `portfolio-analysis` | Actual-member Portfolio backtest comparisons and incremental-value diagnosis | Selection/creation, sharing and forward evidence |

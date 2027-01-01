@@ -7,7 +7,7 @@ every inventory row. Read only fields needed for the user's goal and preserve mi
 | Dimension | Evidence and interpretation |
 | --- | --- |
 | Identity and scope | Exact Strategy/Run, ownership or sharing context, status, window, cutoff and IS/OOS/ALL label |
-| Prediction thesis | Available economic mechanism, exact Factor lineage, input assumptions and alternative explanations |
+| Prediction thesis | Available economic mechanism, the members with their library cards or exact Factor lineage, input assumptions and alternative explanations |
 | Trading definition | Actual universe, Factor weighting, ranking, selection, direction and rebalance from the immutable definition |
 | Implementation | Retained execution parameters, long/short behavior, gross/net and available style/group exposures |
 | Result | Canonical net return, risk, drawdown/recovery and time concentration; no filled or averaged missing metrics |

@@ -5,8 +5,9 @@ present; never synthesize a missing value.
 
 ## Factor Health And Applicability
 
-`health_check` is an embedded Factor Card data-quality section, not a prediction score or a
-standalone analysis capability. Read the complete available block before interpreting performance:
+`health_check` is the Factor Card section on how complete and usable the Factor's own values are, not
+a prediction score or a standalone analysis capability. Read the complete available block before
+interpreting performance:
 
 - `passed`, `message`, and `failed_metrics` describe the recorded outcome;
 - `metrics` contains the observed values;
@@ -66,23 +67,39 @@ are present.
 ## Cross-Sectional Evidence
 
 - Group ordering and spread matter more than a single headline score.
-- Monotonic group returns support an ordering mechanism. A result driven only by one extreme group
-  is more fragile.
-- Inspect long and short legs separately. A neutral spread may be dominated by only one side.
+- In `group_nav` and `daily_returns`, `g1` is the long quintile (highest oriented signal) and `g5` the
+  short quintile (lowest). `group_nav` records cumulative log returns.
+- `long_short` is the oriented `g1` minus `g5` spread; `long_average` is `g1` minus the equal-weight
+  cross-sectional average. A positive `long_short` with a flat or negative `long_average` means that
+  the spread comes from the short leg.
+- Monotonic group returns support an ordering mechanism. A U-shaped or unordered profile, or a result
+  driven by one extreme group or one isolated episode, is more fragile.
+- `cs_sharpe`, `long_short` and `g1..g5` are already on the evaluated side; do not turn them again.
+  `factor_direction` is `positive` for the raw signal and `reverse` for its opposite. Compare it with
+  the authored thesis: `reverse` on a thesis that predicted a positive signal contradicts that thesis.
+- `simulation_daily_pnl` splits each day into `gross_r`, `turnover`, `cost` and `net_r`; use it with
+  `group_nav` to separate signal behavior from cost.
+- `profile` (`get_factor_backtest_chart_data` with `section: "profile"`) holds `profile_primary`,
+  `wpcc_mean`, `ic_decay_lag` and `factor_autocorr` across lags, also when the card's `ic_decay` is
+  `{}`.
+- `cs_branch.simulation` holds `sharpe`, `return`, `max_drawdown`, `turnover`, `fitness` and `margin`.
+  When `ts_skipped` is true, null `ts_*` and `composite_*` fields are expected.
 - Small or irregular daily cross sections reduce confidence in quantile and correlation evidence.
 
 ## Grade And Score
 
-- Grade or score is QuantAI-relayed evidence.
-- It is not a promotion decision, research approval, or guarantee of robustness.
+Read three parts of the card separately: `health_check` (the Factor's own values), `cs_success`,
+`status` and `cs_fail_reasons` (outcome and failure categories), and `grade` with `grade_score`.
+
+- Grade or score is QuantAI-relayed evidence, not a promotion decision, research approval, or
+  guarantee of robustness.
 - Keep `grade_score` separate from the final `grade`: a final F does not prove that Sharpe, IC, or
   `grade_score` was poor.
 - `cs_fail_reasons` returns up to four categories: insufficient predictive power, signal stability,
-  historical effectiveness, or cross-period stability. Name them, then explain each one with the
-  card metrics and charts.
-- Trace `health_check` to `cs_success` and `cs_fail_reasons`, then to `status` and `grade`. State that
-  Health caused the grade only when an authoritative artifact field, such as `cs_fail_reasons`,
-  confirms that propagation.
-- A passed Health Check covers data quality only; it says nothing about predictive power or
-  stability.
+  historical effectiveness, or cross-period stability. Name them, then explain each one with this
+  Factor's own metrics and charts.
+- State that Health caused a failure only when an authoritative field, such as `cs_fail_reasons`,
+  says so.
+- A passed Health Check covers the completeness of the Factor's values only; it says nothing about
+  predictive power or stability.
 - Explain the underlying metrics and evidence gaps instead of treating the grade as the conclusion.
