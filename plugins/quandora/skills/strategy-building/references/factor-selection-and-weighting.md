@@ -23,6 +23,7 @@ A candidate is one `library_number` with the `direction` it is used in.
 | `grade`, `composite_sharpe` | How the entry did on its own | Is it strong enough to be the core, or does it fill a gap? |
 | `style_exposure` | Exposure of `long`, `short`, and `long_short` (`long - short`) across eight styles: size, liquidity, volatility, momentum, reversal, volume momentum, funding, and BTC beta | Which tilt does each leg bring, and which chosen entry already brings it? |
 | `turnover_bucket` | Turnover band, 0 lowest to 10 highest | Can one `rebalance_bars` carry all chosen entries at a reasonable cost? |
+| `official` | `true` on an entry that Quandora supplies to every user; the other entries come from the user's own Factors | Which members are the user's own research, and which can also be in other users' Strategies? |
 
 Read `long` and `short` legs individually alongside `long_short`:
 

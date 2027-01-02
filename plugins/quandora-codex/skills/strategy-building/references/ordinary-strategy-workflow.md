@@ -8,7 +8,9 @@ as the live schema accepts them, and copy `next_page_token` byte-for-byte on req
 
 Each entry is one `library_number` with its card: `grade`, `composite_sharpe`, `style_exposure`
 (eight styles, each `long`, `short` and `long_short`) and `turnover_bucket` from 0 (lowest) to 10
-(highest). Grade F or a low composite Sharpe does not block an entry; do not derive another
+(highest). `official: true` marks an entry that Quandora supplies to every user; the others come from
+the user's own Factors. A user without an entry of their own can build a first Strategy from the
+official ones. Grade F or a low composite Sharpe does not block an entry; do not derive another
 eligibility rule from metrics. Null values stay unknown.
 
 Before selecting members for a multi-factor Strategy, follow
