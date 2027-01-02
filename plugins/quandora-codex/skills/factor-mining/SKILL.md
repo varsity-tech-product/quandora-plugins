@@ -121,7 +121,8 @@ custom-session payload; never send a hand-built `task_payload`.
 
 After the contract exists:
 
-1. author one complete inline `plugin.py` without local execution;
+1. author one complete inline `plugin.py` without local execution, then read it once against
+   [Before You Submit](references/plugin-authoring.md#before-you-submit);
 2. call `submit_factor_research` once with the task or custom fields, `source`, `filename`, the
    contract `schema_version` you authored against as `contract_version`, and a `research_note`;
 3. when it returns `failed_step`, repair only that step's safe structured diagnostics and submit
