@@ -66,6 +66,40 @@ Keep Task category and `FACTOR_TYPE` distinct but aligned: category is the produ
 `FACTOR_TYPE` is a unique mechanism-specific identifier, never a bare category. If the mechanism
 changes category, submit it as new correctly classified custom research.
 
+## Before You Submit
+
+Generated source is not run locally, so read it once against this list. These are the most frequent
+causes of a rejected first submission; the contract stays authoritative for everything else.
+
+C# sections:
+
+- In `__FACTOR_COMPUTE_BODY__` every success path ends with the literal statement `return true;` and
+  missing data ends with `return false;`. The engine looks for these exact statements, so do not
+  combine them into `return double.IsFinite(rawSignal);`.
+- After a `rawSignal` assignment that contains a division, test `rawSignal` itself before
+  `return true;`. A guard on the denominator alone is not recognized:
+
+  ```csharp
+  rawSignal = factorNow / factorPast - 1.0;
+  if (!double.IsFinite(rawSignal)) return false;
+  return true;
+  ```
+
+- `prices`, `rawSignal` and the arrays from `__EXTRA_BUF_TOARRAY__` already exist in the compute
+  body; do not declare them again.
+- `__PRICE_WINDOW_EXPR__` covers the oldest index the body reads: `prices[n - 1 - w]` needs `w + 1`.
+- Every bar field used in any section belongs to a column in the submitted `allowed_data`.
+
+Python:
+
+- The module defines `FACTOR_TYPE`, `FACTOR_DEFAULT_PARAMS` and `FACTOR_SECTIONS` as literals, and
+  `build_signal(close, params, **data)`.
+- A column frame can have other dates or coins than `close`. Call `.reindex_like(close)` on each one
+  before comparing or combining them.
+- Every name is defined where it is used. Imports come from `math`, `numpy`, `pandas` or `typing`.
+  `numpy.lib`, which includes `sliding_window_view`, is refused; use pandas `rolling`.
+- `min_periods` is not larger than its window.
+
 ## Deduplication and Validation
 
 `submit_factor_research` reads duplicate context and validates before uploading. Use the returned
