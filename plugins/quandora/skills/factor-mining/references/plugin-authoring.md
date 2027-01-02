@@ -102,9 +102,11 @@ Python:
 
 ## Deduplication and Validation
 
-`submit_factor_research` reads duplicate context and validates before uploading. Use the returned
-duplicate risk as the verdict and similar factors as evidence. Report concrete mechanism overlap
-and address it in the next decision; memory pressure alone is not a rejection gate.
+`submit_factor_research` validates before uploading and returns once the backtest is accepted.
+`dedup.similar_factors` names the five nearest Factors with their mechanism, status and similarity.
+Report concrete mechanism overlap and address it in the next decision. A backtest takes about two
+minutes: submit other independent ideas meanwhile, then read up to ten runs with one
+`wait_for_runs` call.
 
 Submit the exact complete inline `plugin_source`; never send a path. Do not import, execute, eval,
 or shell-run generated factor code locally. `build_signal` must accept numeric/object-dtype inputs,
